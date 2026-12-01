@@ -1,3 +1,4 @@
+import SubstituteExercise from "./SubstituteExercise";
 import SessionRemoval from "./SessionRemoval";
 import { scrollToTop } from "./navigation";
 import ExerciseVisual from "./ExerciseVisual";
@@ -33,6 +34,7 @@ function Active() {
   const [tick, setTick] = useState(Date.now());
   const [finish, setFinish] = useState(false);
   const [cancel, setCancel] = useState(false);
+  const [substituting, setSubstituting] = useState(false);
   useEffect(() => {
     scrollToTop();
   }, [index]);
@@ -130,6 +132,24 @@ function Active() {
   }
   return (
     <>
+      {substituting && (
+        <SubstituteExercise
+          current={current}
+          onClose={() => setSubstituting(false)}
+          onApply={async (replacement) => {
+            const saved = await edit((s) => {
+              s.exercises[index] = replacement;
+              delete s.rest;
+            });
+            if (saved) {
+              setSubstituting(false);
+              notify(
+                "Ejercicio cambiado solo en esta sesión. Registra las cargas del nuevo equipo.",
+              );
+            }
+          }}
+        />
+      )}
       <div className="row active-heading">
         <button
           className="icon-button"
@@ -196,6 +216,27 @@ function Active() {
               <span>RIR {current.plan.rir}</span>
               <span>{current.plan.rest} s descanso</span>
             </div>
+            <div className="substitution-action">
+              <button onClick={() => setSubstituting(true)}>
+                Cambiar ejercicio por esta sesión
+              </button>
+              {current.substitutions?.length ? (
+                <small className="accent">
+                  Excepción de hoy · rutina base sin cambios
+                </small>
+              ) : null}
+            </div>
+            {current.substitutions?.length ? (
+              <details>
+                <summary>Cambios de este ejercicio</summary>
+                {current.substitutions.map((change, i) => (
+                  <p key={i}>
+                    En lugar de {change.exercise.name}:{" "}
+                    {change.reason || "Sin motivo indicado"}
+                  </p>
+                ))}
+              </details>
+            ) : null}
             <details className="exercise-guide">
               <summary>
                 Técnica, equipo y sustitución <ChevronRight size={16} />
@@ -233,30 +274,6 @@ function Active() {
                   >
                     <option value="total">Peso total</option>
                     <option value="por mancuerna">Por mancuerna</option>
-                  </select>
-                </Field>
-                <Field label="Sustituir ejercicio">
-                  <select
-                    disabled={current.sets.some(
-                      (s) => s.status === "completada",
-                    )}
-                    value={current.exercise.id}
-                    onChange={(e) =>
-                      editExercise((x) => {
-                        x.exercise = structuredClone(
-                          state.exercises.find(
-                            (ex) => ex.id === e.target.value,
-                          )!,
-                        );
-                        x.plan.exerciseId = x.exercise.id;
-                      })
-                    }
-                  >
-                    {state.exercises.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.name}
-                      </option>
-                    ))}
                   </select>
                 </Field>
               </div>

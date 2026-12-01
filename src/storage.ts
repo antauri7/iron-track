@@ -81,6 +81,22 @@ const coreStateSchema = z.object({
         z.object({
           exercise,
           plan,
+          substitutions: z
+            .array(
+              z.object({
+                exercise,
+                plan,
+                sets: z.array(setSchema),
+                machine: z.string(),
+                weightMode: z.enum(["total", "por mancuerna"]),
+                notes: z.string().optional(),
+                technique: z.boolean(),
+                pain: z.boolean(),
+                reason: z.string(),
+                changedAt: z.iso.datetime(),
+              }),
+            )
+            .optional(),
           notes: z.string().optional(),
           machine: z.string(),
           weightMode: z.enum(["total", "por mancuerna"]),

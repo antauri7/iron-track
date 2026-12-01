@@ -63,7 +63,20 @@ export const setSchema = z.object({
   restActual: z.number().min(0).optional(),
 });
 export type SetLog = z.infer<typeof setSchema>;
+export type ExerciseSubstitution = {
+  exercise: Exercise;
+  plan: Planned;
+  sets: SetLog[];
+  machine: string;
+  weightMode: "total" | "por mancuerna";
+  notes?: string;
+  technique: boolean;
+  pain: boolean;
+  reason: string;
+  changedAt: string;
+};
 export type SessionExercise = {
+  substitutions?: ExerciseSubstitution[];
   notes?: string;
   exercise: Exercise;
   plan: Planned;

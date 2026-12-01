@@ -56,3 +56,10 @@ Vitest prueba cálculos y persistencia con fake-indexeddb. Playwright usa el bui
 `State.weeklyReviews?`, `State.processGoals?` y `State.backupInfo?` son campos opcionales. Las reflexiones se identifican por lunes de la semana y no generan sesiones. Las metas cuentan días únicos de sesiones finalizadas/parciales con alguna serie efectiva completada, días de medición con valores o semanas de reflexión con contenido. Las semanas inicial y final de una meta pueden ser parciales. Las metas no alteran planes ni prescriben ejercicio. La Papelera, sesiones vacías y sesiones activas se excluyen del avance deportivo.
 
 Los respaldos siguen usando formato versión 1 con campos opcionales validados. El registro de respaldo indica cuándo se generó la copia y si contiene fotografías; no demuestra dónde se guardó físicamente el archivo ni implica sincronización. No hay borrado, cambio de tablas ni migración destructiva. Los estados y respaldos anteriores se admiten sin campos nuevos.
+
+
+## Sustituciones en 0.4.0
+
+`SessionExercise.substitutions` es opcional. Conserva snapshots del ejercicio, plan, series, equipo, convención de carga, notas, técnica y dolor previos, con motivo y fecha de sustitución. Estos snapshots no suman volumen ni progreso; el ejercicio actual identifica el trabajo real. El reemplazo mantiene la prescripción de series/reps/RIR/descanso, prepara lados según su definición y deja cargas en blanco. No reasigna un ejercicio con series ya completadas. Ninguna sustitución modifica la plantilla ni las sesiones anteriores. El campo se valida en respaldos y Papelera, sin migrar ni reinicializar IndexedDB.
+
+Inicio detecta sesiones no activas de la fecha local de hoy con al menos una serie completada y abre el historial en lugar de crear otra. Una sesión activa sigue ofreciendo continuar. El acceso manual desde Entrenar permanece disponible.

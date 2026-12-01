@@ -240,3 +240,29 @@ export function restoreSession(state: State, id: string) {
   state.sessions.push(session);
   state.sessionTrash!.splice(index, 1);
 }
+
+/** A replacement belongs to this session only. Prior entries are retained as snapshots. */
+export function substituteExercise(
+  current: SessionExercise,
+  replacement: Exercise,
+  reason: string,
+): SessionExercise {
+  if (current.sets.some((s) => s.status === "completada"))
+    throw new Error(
+      "Este ejercicio ya tiene series realizadas. Conserva ese registro y cambia uno que aún no hayas realizado.",
+    );
+  if (replacement.id === current.exercise.id)
+    throw new Error("Elige un ejercicio distinto.");
+  const { substitutions = [], ...previous } = structuredClone(current);
+  const plan = { ...current.plan, exerciseId: replacement.id };
+  const fresh = createSession(
+    { id: "", name: "", day: 0, version: 1, exercises: [plan] },
+    [replacement],
+  ).exercises[0];
+  fresh.notes = current.notes;
+  fresh.substitutions = [
+    ...substitutions,
+    { ...previous, reason: reason.trim(), changedAt: new Date().toISOString() },
+  ];
+  return fresh;
+}

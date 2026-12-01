@@ -37,3 +37,7 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 ## Actualización 0.3.0: bitácora y metas personales
 
 28 pruebas unitarias y 54 funcionales aprobadas localmente en Chromium y WebKit. Las pruebas añadidas cubren conteo por días únicos, exclusión de sesiones vacías/en curso, fechas de semana al cambiar de año, reflexiones con contenido, validación de metas y respaldo con campos nuevos conservando sesiones anteriores. Los flujos verifican guardado tras recargar, creación/edición/archivo/reactivación de metas, exportación/restauración de reflexiones y anchos 360/390/440 con enlace al historial de la fecha. Se conserva el conjunto anterior de pruebas de sesiones, fotografías, offline y seguridad de restauración.
+
+## Actualización 0.4.0: captura móvil y sustituciones
+
+30 pruebas unitarias y 66 funcionales aprobadas en Chromium y WebKit. Nuevas regresiones: sustitución con conservación de datos previos y rutina base, registro unilateral, respaldo con snapshots y protección de series realizadas; Inicio evita ofrecer una segunda sesión tras registrar la de hoy; campos y opciones de captura contenidos y con fuente mínima de 16 px a 360/390/440. Se revisaron capturas WebKit con contexto móvil a 440×956 y DPR 3. La emulación no sustituye comprobar el teclado y el zoom de enfoque en un iPhone físico. Los registros de prueba son sintéticos y no se accede a los datos del teléfono.

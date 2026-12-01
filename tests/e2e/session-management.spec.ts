@@ -282,7 +282,7 @@ test("bloqueo táctil del entrenamiento evita pellizcos y doble toque, no despla
   expect(result.pinch).toBe(true);
   expect(result.scroll).toBe(false);
   expect(result.doubleTap).toBe(true);
-  expect(result.action).toBe("pan-x pan-y");
+  expect(result.action).toBe("pan-y");
   await context.close();
 });
 
@@ -328,3 +328,140 @@ test("correcciones recalculan parcial y completada sin alterar otras sesiones", 
   expect(stored.sessions[0].status).toBe("parcial");
   expect(stored.sessions.slice(1)).toEqual(sessions.slice(1));
 });
+
+test("sustituir guarda la excepción sin modificar rutina ni sesiones anteriores", async ({
+  page,
+}) => {
+  await enter(page);
+  const real = legacySessions();
+  const active = createSession(seedRoutines[0], seedExercises);
+  const replacement = seedExercises.find(
+    (ex) => ex.unilateral && ex.id !== active.exercises[0].exercise.id,
+  )!;
+  await seed(page, [...real, active]);
+  const routineBefore = (await read(page)).routines;
+  await page.goto("/#/sesion");
+  await page.getByLabel("Peso serie 1", { exact: true }).fill("55");
+  await page
+    .getByRole("button", {
+      name: "Cambiar ejercicio por esta sesión",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByLabel("Ejercicio alternativo", { exact: true })
+    .selectOption(replacement.id);
+  await page
+    .getByLabel("Motivo del cambio", { exact: true })
+    .fill("Todos los bancos ocupados");
+  await page
+    .getByRole("button", { name: "Usar solo en esta sesión", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: replacement.name, exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Peso serie 1", { exact: true })).toHaveValue(
+    "",
+  );
+  await page.reload();
+  const stored = await read(page);
+  expect(stored.routines).toEqual(routineBefore);
+  expect(stored.sessions.slice(0, 3)).toEqual(real);
+  expect(stored.sessions[3].exercises[0].substitutions[0].sets[0].weight).toBe(
+    55,
+  );
+  expect(stored.sessions[3].exercises[0].substitutions[0].reason).toBe(
+    "Todos los bancos ocupados",
+  );
+  await page.goto("/#/historial");
+  await page
+    .locator("section.card")
+    .filter({
+      has: page.getByRole("heading", { name: active.routineName, exact: true }),
+    })
+    .getByRole("button", { name: "Ver y editar", exact: true })
+    .click();
+  await expect(
+    page.getByText("Excepción de esta sesión · ver cambios"),
+  ).toBeVisible();
+});
+
+test("inicio muestra lo registrado hoy y vuelve a ofrecer entrenar al día siguiente", async ({
+  page,
+}) => {
+  await enter(page);
+  const sessions = legacySessions();
+  await seed(page, sessions);
+  await page.goto("/#/");
+  await expect(
+    page.getByRole("button", { name: "Iniciar entrenamiento", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Ver entrenamiento de hoy", exact: true })
+    .click();
+  await expect(page).toHaveURL(/historial\?fecha=/);
+  expect((await read(page)).sessions).toEqual(sessions);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  for (const s of sessions) s.startedAt = yesterday.toISOString();
+  await seed(page, sessions);
+  await page.goto("/#/");
+  await expect(
+    page.getByRole("button", { name: "Ver entrenamiento de hoy", exact: true }),
+  ).toHaveCount(0);
+});
+
+for (const width of [360, 390, 440]) {
+  test(`registro fijo sin desborde ni campos pequeños en ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 956 });
+    await enter(page);
+    await seed(page, [createSession(seedRoutines[0], seedExercises)]);
+    await page.goto("/#/sesion");
+    await page
+      .getByText("Técnica, equipo y sustitución", { exact: false })
+      .click();
+    await page.getByText("Opciones ·", { exact: false }).first().click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      )
+      .toBe(true);
+    const controls = page.locator(
+      'input:not([type="checkbox"]), select, textarea',
+    );
+    for (const el of await controls.all()) {
+      if (!(await el.isVisible())) continue;
+      expect(
+        await el.evaluate((node) =>
+          parseFloat(getComputedStyle(node).fontSize),
+        ),
+      ).toBeGreaterThanOrEqual(16);
+      const box = await el.boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+    }
+    for (const label of [
+      "Peso serie 1",
+      "Repeticiones serie 1",
+      "RIR serie 1",
+    ]) {
+      const input = page.getByLabel(label, { exact: true });
+      await input.fill("8");
+      await expect.poll(() => page.evaluate(() => scrollX)).toBe(0);
+    }
+    await page
+      .getByRole("button", {
+        name: "Cambiar ejercicio por esta sesión",
+        exact: true,
+      })
+      .click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      )
+      .toBe(true);
+  });
+}

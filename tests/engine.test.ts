@@ -478,3 +478,54 @@ describe("metas de proceso y bitácora", () => {
     expect(() => validateBackup(b)).toThrow();
   });
 });
+
+describe("sustituciones por sesión", () => {
+  it("conserva lo capturado, prepara lados y mantiene rutina y respaldo", async () => {
+    const { substituteExercise } = await import("../src/engine");
+    const data = initialState();
+    const originalRoutines = structuredClone(data.routines);
+    const s = createSession(data.routines[0], data.exercises);
+    const current = s.exercises[0];
+    current.sets[0].weight = 62;
+    current.notes = "Banco ocupado";
+    current.machine = "Banco 2";
+    const before = structuredClone(current);
+    const replacement = data.exercises.find(
+      (ex) => ex.unilateral && ex.id !== current.exercise.id,
+    )!;
+    s.exercises[0] = substituteExercise(current, replacement, "Equipo ocupado");
+    expect(current).toEqual(before);
+    expect(s.exercises[0].sets).toHaveLength(current.plan.sets * 2);
+    expect(s.exercises[0].sets.every((set) => set.weight === null)).toBe(true);
+    expect(s.exercises[0].substitutions![0].sets).toEqual(before.sets);
+    expect(s.exercises[0].substitutions![0].machine).toBe("Banco 2");
+    expect(s.exercises[0].notes).toBe("Banco ocupado");
+    expect(data.routines).toEqual(originalRoutines);
+    data.sessions.push(s);
+    const parsed = validateBackup(
+      JSON.parse(
+        JSON.stringify({
+          app: "IRON TRACK",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data,
+        }),
+      ),
+    );
+    expect(parsed.data.sessions).toEqual(data.sessions);
+  });
+  it("no reasigna series ya realizadas a otro ejercicio", async () => {
+    const { substituteExercise } = await import("../src/engine");
+    const current = createSession(seedRoutines[0], seedExercises).exercises[0];
+    current.sets[0].status = "completada";
+    const before = structuredClone(current);
+    expect(() =>
+      substituteExercise(
+        current,
+        seedExercises.find((ex) => ex.id !== current.exercise.id)!,
+        "Ocupado",
+      ),
+    ).toThrow(/ya tiene series/);
+    expect(current).toEqual(before);
+  });
+});

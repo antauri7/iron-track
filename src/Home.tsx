@@ -25,6 +25,16 @@ function Home() {
   const day = new Date(date + "T12:00:00").getDay();
   const routine = state.routines.find((r) => r.day === day && !r.archived);
   const active = state.sessions.find((s) => s.status === "activa");
+  const recordedToday = [...state.sessions]
+    .reverse()
+    .find(
+      (s) =>
+        s.status !== "activa" &&
+        dayKey(s.startedAt) === date &&
+        s.exercises.some((ex) =>
+          ex.sets.some((set) => set.status === "completada"),
+        ),
+    );
   const range = weekRange(date);
   const sessions = state.sessions.filter(
     (s) =>
@@ -73,36 +83,53 @@ function Home() {
         <Card className="hero">
           <div className="row">
             <p className="eyebrow accent">
-              {active ? "ENTRENAMIENTO EN CURSO" : "ENTRENAMIENTO DE HOY"}
+              {active
+                ? "ENTRENAMIENTO EN CURSO"
+                : recordedToday
+                  ? "ENTRENAMIENTO REGISTRADO"
+                  : "ENTRENAMIENTO DE HOY"}
             </p>
             <Flame className="accent" />
           </div>
           <div>
             <h2>
-              {active?.routineName ?? routine?.name ?? "Hoy toca recuperar"}
+              {active?.routineName ??
+                recordedToday?.routineName ??
+                routine?.name ??
+                "Hoy toca recuperar"}
             </h2>
             <p>
-              {routine
-                ? `${routine.exercises.length} ejercicios · ${routine.exercises.reduce((n, e) => n + e.sets, 0)} series · ≈ ${estimateMinutes(routine, state.exercises)} min`
-                : "Descansa, revisa tu semana y prepárate para la siguiente sesión."}
+              {recordedToday && !active
+                ? "Tu sesión de hoy ya está guardada. Revisa tus registros y continúa con tu recuperación."
+                : routine
+                  ? `${routine.exercises.length} ejercicios · ${routine.exercises.reduce((n, e) => n + e.sets, 0)} series · ≈ ${estimateMinutes(routine, state.exercises)} min`
+                  : "Descansa, revisa tu semana y prepárate para la siguiente sesión."}
             </p>
           </div>
           <button
             className="primary"
-            onClick={() => {
-              if (!active && routine)
-                mutate((s) =>
+            onClick={async () => {
+              if (!active && recordedToday) {
+                navigate(`/historial?fecha=${date}`);
+                return;
+              }
+              if (!active && routine) {
+                const saved = await mutate((s) =>
                   s.sessions.push(createSession(routine, s.exercises)),
                 );
+                if (!saved) return;
+              }
               navigate(active || routine ? "/sesion" : "/entrenar");
             }}
           >
             <Play size={19} />
             {active
               ? "Continuar entrenamiento"
-              : routine
-                ? "Iniciar entrenamiento"
-                : "Ver mis rutinas"}
+              : recordedToday
+                ? "Ver entrenamiento de hoy"
+                : routine
+                  ? "Iniciar entrenamiento"
+                  : "Ver mis rutinas"}
             <ArrowUpRight size={20} />
           </button>
           <span className="hero-watermark">

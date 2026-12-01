@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.4.0 — 01/12/2026
+
+Captura móvil con tamaño mínimo de 16 px, controles y columnas contenidos, y desplazamiento táctil vertical. Cambio de ejercicio visible y exclusivo de la sesión, con búsqueda, motivo y snapshots de los datos previos; registro por lado del reemplazo y compatibilidad con respaldos anteriores. Inicio muestra el entrenamiento de hoy registrado en lugar de proponer una segunda sesión.
+
+## 0.3.1 — 28/11/2026
+
+El historial recalcula el estado completada/parcial al guardar correcciones y espera la persistencia antes de cerrar el editor.
+
 ## 0.3.0 — 28/11/2026
 
 Bitácora semanal privada con reflexiones e historial; metas personales de proceso editables y archivables; conteo por días únicos con trabajo real; vista semanal con acceso al historial de cada fecha; registro del último respaldo generado y generación rápida sin fotografías. Campos opcionales compatibles con estados y respaldos anteriores, sin modificar sesiones, rutinas ni fotografías existentes.

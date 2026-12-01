@@ -328,6 +328,39 @@ function History() {
             {selected.exercises.map((ex, i) => (
               <div key={i}>
                 <h3>{ex.exercise.name}</h3>
+                {ex.substitutions?.length ? (
+                  <details className="substitution-history">
+                    <summary>Excepción de esta sesión · ver cambios</summary>
+                    {ex.substitutions.map((change, i) => (
+                      <div key={i}>
+                        <p>
+                          En lugar de <strong>{change.exercise.name}</strong> ·{" "}
+                          {change.reason || "Sin motivo indicado"}
+                        </p>
+                        {change.sets.some(
+                          (set) =>
+                            set.weight !== null ||
+                            set.reps !== null ||
+                            set.rir !== null,
+                        ) && (
+                          <div>
+                            <small>
+                              Datos previos conservados (no cuentan como series
+                              realizadas del reemplazo):
+                            </small>
+                            {change.sets.map((set, j) => (
+                              <p key={set.id}>
+                                Serie {j + 1} · {set.weight ?? "—"} kg ·{" "}
+                                {set.reps ?? "—"} reps · RIR {set.rir ?? "—"} ·{" "}
+                                {set.status}
+                              </p>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </details>
+                ) : null}
                 <Field label={`Comentarios generales · ${ex.exercise.name}`}>
                   <textarea
                     aria-label={`Comentarios generales · ${ex.exercise.name}`}

@@ -1836,7 +1836,7 @@ summary {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  touch-action: pan-x pan-y;
+  touch-action: pan-y;
   scroll-padding-bottom: calc(110px + env(safe-area-inset-bottom));
 }
 body,
@@ -2020,7 +2020,7 @@ body,
 #root,
 .app,
 .app * {
-  touch-action: pan-x pan-y;
+  touch-action: pan-y;
 }
 /* Personal process: calm, legible cards built from the user's own records. */
 .week-pulse {
@@ -2371,5 +2371,99 @@ body,
   }
   .tracking-layout .card {
     padding: 19px;
+  }
+}
+
+/* Keep Safari's focus zoom and intrinsic control widths out of the workout. */
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+html {
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
+}
+.active-layout > *,
+.active-layout .card,
+.active-layout .row > *,
+.set-row > *,
+.set-head > *,
+.form-grid > * {
+  min-width: 0;
+}
+.active-layout .card {
+  overflow-wrap: anywhere;
+}
+.substitution-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.substitution-modal {
+  width: 100%;
+  max-width: 600px;
+}
+.substitution-modal .field {
+  margin: 16px 0;
+}
+.substitution-preview {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 16px;
+}
+.substitution-preview p:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 800px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+  .active-heading {
+    flex-wrap: wrap;
+  }
+  .active-heading > div {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .active-layout .row {
+    flex-wrap: wrap;
+  }
+  .active-layout .row select {
+    max-width: 100%;
+  }
+  .set-head,
+  .set-row {
+    grid-template-columns:
+      22px 36px minmax(0, 1fr) minmax(0, 1fr) minmax(40px, 0.65fr)
+      44px;
+    gap: 5px;
+  }
+  .previous {
+    overflow-wrap: anywhere;
+  }
+  .substitution-modal select {
+    width: 100%;
+  }
+}
+@media (max-width: 375px) {
+  .set-head,
+  .set-row {
+    grid-template-columns: 18px 28px minmax(0, 1fr) minmax(0, 1fr) 38px 44px;
+    gap: 3px;
+  }
+}
+
+@media (max-width: 800px), (pointer: coarse) {
+  select {
+    height: 44px;
   }
 }
