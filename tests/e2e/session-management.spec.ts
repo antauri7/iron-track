@@ -118,6 +118,7 @@ test("cancelar sesión iniciada conserva el historial previo y libera una nueva 
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await page
     .getByRole("button", { name: "Cancelar entrenamiento", exact: true })
     .click();
@@ -141,6 +142,7 @@ test("cancelar sesión iniciada conserva el historial previo y libera una nueva 
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Cancelar entrenamiento", exact: true }),
   ).toBeVisible();
@@ -154,6 +156,7 @@ test("comentarios generales se conservan al cambiar de ejercicio, recargar e ir 
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   const text = "Equipo alternativo; ejecución unilateral de prueba";
   await page
     .getByLabel("Comentarios generales del ejercicio", { exact: true })
@@ -191,6 +194,7 @@ test("cancelación con series ofrece conservarlas como parcial", async ({
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await page.getByLabel("Peso serie 1", { exact: true }).fill("40");
   await page.getByLabel("Repeticiones serie 1", { exact: true }).fill("8");
   await page.getByLabel("RIR serie 1", { exact: true }).fill("2");
@@ -235,6 +239,7 @@ test("navegación y cambio de ejercicio regresan al inicio", async ({
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await page
     .getByRole("button", { name: "Siguiente ejercicio", exact: true })
     .click();
@@ -256,6 +261,7 @@ test("bloqueo táctil del entrenamiento evita pellizcos y doble toque, no despla
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await expect(page.locator(".exercise-title")).toBeVisible();
   const result = await page.evaluate(() => {
     const target = document.querySelector(".exercise-title")!;

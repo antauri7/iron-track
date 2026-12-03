@@ -4,7 +4,13 @@ import { useState, useEffect } from "react";
 import { Download, Trash2, RotateCcw } from "lucide-react";
 import { download } from "./storage";
 import { type Session, type SetLog, today, dateLabel, dayKey } from "./model";
-import { createSession, physicalSets, tonnage, restoreSession } from "./engine";
+import {
+  createSession,
+  physicalSets,
+  tonnage,
+  restoreSession,
+  seconds,
+} from "./engine";
 import { useApp, Card, Empty, Field, Num } from "./ui";
 function History() {
   const { state, mutate, notify } = useApp();
@@ -186,6 +192,20 @@ function History() {
                   {Math.round(s.exercises.reduce((n, e) => n + tonnage(e), 0))}{" "}
                   kg de volumen de carga
                 </p>
+                {s.warmup?.finishedAt !== undefined && (
+                  <p className="muted">
+                    Calentamiento previo:{" "}
+                    {seconds(
+                      Math.max(
+                        0,
+                        Math.round(
+                          (s.warmup.finishedAt - s.warmup.startedAt) / 1000,
+                        ),
+                      ),
+                    )}{" "}
+                    · separado del tiempo de sesión
+                  </p>
+                )}
                 {!s.exercises.some((e) =>
                   e.sets.some((x) => x.status === "completada"),
                 ) && <span className="tag">Sin series completadas</span>}

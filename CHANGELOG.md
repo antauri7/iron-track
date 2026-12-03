@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.5.0 — 03/12/2026
+
+Calentamiento previo al iniciar una sesión nueva: 5 minutos por defecto, opción de 7 minutos, ajustes de ±15/30 segundos y botón «Estoy listo». Al vencer o saltar el calentamiento comienza el tiempo real de entrenamiento, excluyendo la preparación. Recuperación al salir/volver y registro separado del calentamiento en el historial. Las sesiones anteriores y sus tiempos se conservan sin migración.
+
 ## 0.4.0 — 01/12/2026
 
 Captura móvil con tamaño mínimo de 16 px, controles y columnas contenidos, y desplazamiento táctil vertical. Cambio de ejercicio visible y exclusivo de la sesión, con búsqueda, motivo y snapshots de los datos previos; registro por lado del reemplazo y compatibilidad con respaldos anteriores. Inicio muestra el entrenamiento de hoy registrado en lugar de proponer una segunda sesión.

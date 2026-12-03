@@ -3,17 +3,21 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Play, Plus, Trash2, Copy } from "lucide-react";
 import { seedRoutines } from "./seed";
 import { type Routine, uid } from "./model";
-import { createSession, estimateMinutes } from "./engine";
+import { createSessionWithWarmup, estimateMinutes } from "./engine";
 import { useApp, Card, Field } from "./ui";
 function Train() {
   const { state, mutate, notify } = useApp();
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Routine | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  function start(r: Routine) {
+  async function start(r: Routine) {
     const active = state.sessions.find((s) => s.status === "activa");
-    if (!active) mutate((s) => s.sessions.push(createSession(r, s.exercises)));
-    else notify("Retomamos tu sesión pendiente antes de iniciar otra.");
+    if (!active) {
+      const saved = await mutate((s) =>
+        s.sessions.push(createSessionWithWarmup(r, s.exercises)),
+      );
+      if (!saved) return;
+    } else notify("Retomamos tu sesión pendiente antes de iniciar otra.");
     navigate("/sesion");
   }
   return (

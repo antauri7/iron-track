@@ -266,3 +266,35 @@ export function substituteExercise(
   ];
   return fresh;
 }
+
+export function createSessionWithWarmup(
+  r: Routine,
+  exercises: Exercise[],
+  now = Date.now(),
+): Session {
+  const s = createSession(r, exercises, new Date(now).toISOString());
+  s.warmup = { startedAt: now, end: now + 300000, target: 300 };
+  return s;
+}
+export function finishWarmup(s: Session, now = Date.now()): boolean {
+  if (s.status !== "activa" || !s.warmup || s.warmup.finishedAt !== undefined)
+    return false;
+  const start = Math.max(s.warmup.startedAt, Math.min(now, s.warmup.end));
+  s.warmup.finishedAt = start;
+  s.startedAt = new Date(start).toISOString();
+  return true;
+}
+export function adjustWarmup(
+  s: Session,
+  change: number,
+  now = Date.now(),
+  preset = false,
+) {
+  if (!s.warmup || s.warmup.finishedAt !== undefined) return;
+  const left = Math.max(0, Math.ceil((s.warmup.end - now) / 1000));
+  const next = Math.max(0, Math.min(3600, preset ? change : left + change));
+  s.warmup.end = now + next * 1000;
+  s.warmup.target = preset
+    ? next
+    : Math.max(next, Math.min(3600, s.warmup.target + change));
+}

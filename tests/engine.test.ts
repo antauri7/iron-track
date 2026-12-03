@@ -529,3 +529,57 @@ describe("sustituciones por sesión", () => {
     expect(current).toEqual(before);
   });
 });
+
+describe("calentamiento previo", () => {
+  it("separa el inicio real y termina una sola vez", async () => {
+    const { createSessionWithWarmup, finishWarmup, adjustWarmup } =
+      await import("../src/engine");
+    const start = Date.parse("2026-12-01T18:00:00Z");
+    const s = createSessionWithWarmup(seedRoutines[0], seedExercises, start);
+    expect(s.warmup!.end).toBe(start + 300000);
+    adjustWarmup(s, 30, start + 60000);
+    expect(s.warmup!.end).toBe(start + 330000);
+    expect(finishWarmup(s, start + 90000)).toBe(true);
+    expect(s.startedAt).toBe(new Date(start + 90000).toISOString());
+    expect(s.warmup!.startedAt).toBe(start);
+    const completed = structuredClone(s);
+    expect(finishWarmup(s, start + 600000)).toBe(false);
+    adjustWarmup(s, 30, start + 600000);
+    expect(s).toEqual(completed);
+  });
+  it("al volver tarde inicia desde el vencimiento y conserva sesiones antiguas", async () => {
+    const { createSessionWithWarmup, finishWarmup, adjustWarmup } =
+      await import("../src/engine");
+    const start = Date.now();
+    const s = createSessionWithWarmup(seedRoutines[0], seedExercises, start);
+    adjustWarmup(s, 420, start + 1000, true);
+    const end = s.warmup!.end;
+    finishWarmup(s, end + 120000);
+    expect(Date.parse(s.startedAt)).toBe(end);
+    const old = createSession(seedRoutines[0], seedExercises);
+    const before = structuredClone(old);
+    expect(finishWarmup(old, end)).toBe(false);
+    expect(old).toEqual(before);
+  });
+  it("incluye calentamiento en respaldo sin cambiar los registros previos", async () => {
+    const { createSessionWithWarmup } = await import("../src/engine");
+    const data = initialState();
+    const old = createSession(seedRoutines[0], seedExercises);
+    old.status = "completada";
+    data.sessions.push(
+      old,
+      createSessionWithWarmup(seedRoutines[1], seedExercises),
+    );
+    const parsed = validateBackup(
+      JSON.parse(
+        JSON.stringify({
+          app: "IRON TRACK",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data,
+        }),
+      ),
+    );
+    expect(parsed.data.sessions).toEqual(data.sessions);
+  });
+});

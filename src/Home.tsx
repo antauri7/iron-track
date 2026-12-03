@@ -15,7 +15,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { today, dayKey } from "./model";
-import { createSession, weekRange, estimateMinutes } from "./engine";
+import { createSessionWithWarmup, weekRange, estimateMinutes } from "./engine";
 import { useApp, Card, fromKg } from "./ui";
 import { Stat, VolumeBars } from "./metrics";
 function Home() {
@@ -115,7 +115,9 @@ function Home() {
               }
               if (!active && routine) {
                 const saved = await mutate((s) =>
-                  s.sessions.push(createSession(routine, s.exercises)),
+                  s.sessions.push(
+                    createSessionWithWarmup(routine, s.exercises),
+                  ),
                 );
                 if (!saved) return;
               }

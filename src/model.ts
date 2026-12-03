@@ -93,6 +93,12 @@ export type Session = {
   version: number;
   startedAt: string;
   endedAt?: string;
+  warmup?: {
+    startedAt: number;
+    end: number;
+    target: number;
+    finishedAt?: number;
+  };
   status: "activa" | "completada" | "parcial";
   exercises: SessionExercise[];
   notes: string;

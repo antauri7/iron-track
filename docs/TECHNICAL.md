@@ -63,3 +63,8 @@ Los respaldos siguen usando formato versión 1 con campos opcionales validados. 
 `SessionExercise.substitutions` es opcional. Conserva snapshots del ejercicio, plan, series, equipo, convención de carga, notas, técnica y dolor previos, con motivo y fecha de sustitución. Estos snapshots no suman volumen ni progreso; el ejercicio actual identifica el trabajo real. El reemplazo mantiene la prescripción de series/reps/RIR/descanso, prepara lados según su definición y deja cargas en blanco. No reasigna un ejercicio con series ya completadas. Ninguna sustitución modifica la plantilla ni las sesiones anteriores. El campo se valida en respaldos y Papelera, sin migrar ni reinicializar IndexedDB.
 
 Inicio detecta sesiones no activas de la fecha local de hoy con al menos una serie completada y abre el historial en lugar de crear otra. Una sesión activa sigue ofreciendo continuar. El acceso manual desde Entrenar permanece disponible.
+
+
+## Calentamiento previo en 0.5.0
+
+`createSessionWithWarmup` se usa solo al iniciar desde Inicio/Entrenar. `createSession` conserva la semántica anterior para registros manuales y sesiones existentes. `Session.warmup` es opcional y almacena `startedAt`, `end`, `target` y, tras terminar, `finishedAt` en milisegundos. `finishWarmup` es idempotente y fija `Session.startedAt` al vencimiento o a la salida anticipada. Los informes de duración siguen usando startedAt/endedAt y excluyen la preparación. Si se vuelve tarde, se recupera el vencimiento real; el cronómetro de entrenamiento ya incluye el tiempo posterior. Los ajustes se serializan en IndexedDB y muestran estado de guardado. Respaldos y Papelera aceptan el campo opcional sin cambiar la versión de esquema.

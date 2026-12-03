@@ -1,3 +1,4 @@
+import Warmup from "./Warmup";
 import SubstituteExercise from "./SubstituteExercise";
 import SessionRemoval from "./SessionRemoval";
 import { scrollToTop } from "./navigation";
@@ -78,6 +79,8 @@ function Active() {
         </button>
       </>
     );
+  if (session.warmup && session.warmup.finishedAt === undefined)
+    return <Warmup session={session} />;
   const current =
     session.exercises[Math.min(index, session.exercises.length - 1)];
   const elapsed = Math.max(

@@ -15,6 +15,7 @@ test("sesión se recupera y un registro real aparece en historial", async ({
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await page.getByLabel("Peso serie 1", { exact: true }).fill("50");
   await page.getByLabel("Repeticiones serie 1", { exact: true }).fill("8");
   await page.getByLabel("RIR serie 1", { exact: true }).fill("2");
@@ -48,6 +49,7 @@ test("rutina editada no altera el snapshot de una sesión iniciada", async ({
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await page.goto("/#/entrenar");
   await page
     .getByRole("button", { name: "Editar", exact: true })
@@ -294,6 +296,7 @@ test("iPhone Pro Max conserva viewport, campos legibles y controles táctiles", 
     .getByRole("button", { name: "Iniciar entrenamiento", exact: true })
     .first()
     .click();
+  await page.getByRole("button", { name: "Estoy listo", exact: true }).click();
   await expect(page.getByLabel("Peso serie 1", { exact: true })).toBeVisible();
   expect(
     (await page.getByLabel("Completar serie 1", { exact: true }).boundingBox())!

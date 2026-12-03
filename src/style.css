@@ -2467,3 +2467,38 @@ html {
     height: 44px;
   }
 }
+
+.warmup-card {
+  max-width: 620px;
+  margin: 0 auto 18px;
+  text-align: center;
+}
+.warmup-card h2 {
+  margin-top: 16px;
+}
+.warmup-card > p {
+  font-size: 16px;
+}
+.warmup-presets,
+.warmup-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.warmup-card .timer-circle {
+  width: 230px;
+  height: 230px;
+  max-width: 100%;
+}
+.warmup-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+.warmup-card > small {
+  display: block;
+  margin-top: 16px;
+}

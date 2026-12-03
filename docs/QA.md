@@ -41,3 +41,8 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 ## Actualización 0.4.0: captura móvil y sustituciones
 
 30 pruebas unitarias y 66 funcionales aprobadas en Chromium y WebKit. Nuevas regresiones: sustitución con conservación de datos previos y rutina base, registro unilateral, respaldo con snapshots y protección de series realizadas; Inicio evita ofrecer una segunda sesión tras registrar la de hoy; campos y opciones de captura contenidos y con fuente mínima de 16 px a 360/390/440. Se revisaron capturas WebKit con contexto móvil a 440×956 y DPR 3. La emulación no sustituye comprobar el teclado y el zoom de enfoque en un iPhone físico. Los registros de prueba son sintéticos y no se accede a los datos del teléfono.
+
+
+## Actualización 0.5.0: calentamiento previo
+
+33 pruebas unitarias y 74 funcionales en Chromium/WebKit. Nuevos casos: 5 minutos iniciales, preset de 7, suma/resta de segundos, guardado antes de recargar, «Estoy listo», transición automática, recuperación tras vencer fuera de la sección, cancelación y respaldo compatible. Se verifica que el inicio real excluya el calentamiento y que las sesiones anteriores sin el campo nuevo permanezcan iguales. Revisión visual móvil WebKit a 440×956, DPR 3. No se ha probado físicamente el modo instalado en un iPhone.

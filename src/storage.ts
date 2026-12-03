@@ -76,6 +76,14 @@ const coreStateSchema = z.object({
       version: z.number(),
       startedAt: z.iso.datetime(),
       endedAt: z.iso.datetime().optional(),
+      warmup: z
+        .object({
+          startedAt: z.number().finite(),
+          end: z.number().finite(),
+          target: z.number().min(0).max(3600),
+          finishedAt: z.number().finite().optional(),
+        })
+        .optional(),
       status: z.enum(["activa", "completada", "parcial"]),
       exercises: z.array(
         z.object({
