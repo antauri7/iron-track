@@ -733,3 +733,78 @@ describe("anotaciones anteriores del ejercicio", () => {
     ).toBe(old.id);
   });
 });
+
+describe("consulta de rutina y notas de su sesión anterior", () => {
+  it("selecciona la misma rutina y respeta el momento del registro consultado", async () => {
+    const { previousRoutineSession, exerciseNotesInSession } =
+      await import("../src/tracking-engine");
+    const old = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-01T18:00:00Z",
+    );
+    old.status = "parcial";
+    old.exercises[0].notes = "Nota de la rutina correcta";
+    const other = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-02T18:00:00Z",
+    );
+    other.status = "completada";
+    other.routineId = "otra-rutina";
+    other.exercises[0].notes = "No mezclar esta nota";
+    const selected = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-03T18:00:00Z",
+    );
+    selected.status = "completada";
+    const records = [old, other, selected],
+      before = structuredClone(records);
+    const previous = previousRoutineSession(
+      records,
+      selected.routineId,
+      selected.startedAt,
+      selected.id,
+    )!;
+    expect(previous.id).toBe(old.id);
+    expect(
+      exerciseNotesInSession(previous, selected.exercises[0].exercise.id)!
+        .notes[0].text,
+    ).toBe("Nota de la rutina correcta");
+    expect(records).toEqual(before);
+  });
+  it("no vuelve a otra fecha si la última sesión de la rutina no tiene notas", async () => {
+    const { previousRoutineSession, exerciseNotesInSession } =
+      await import("../src/tracking-engine");
+    const old = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-01T18:00:00Z",
+    );
+    old.status = "completada";
+    old.exercises[0].notes = "Nota antigua";
+    const last = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-02T18:00:00Z",
+    );
+    last.status = "parcial";
+    const previous = previousRoutineSession(
+      [old, last],
+      old.routineId,
+      "2026-12-03T18:00:00Z",
+    )!;
+    expect(previous.id).toBe(last.id);
+    expect(
+      exerciseNotesInSession(previous, last.exercises[0].exercise.id),
+    ).toBeNull();
+    expect(
+      previousRoutineSession(
+        [old, last],
+        "inexistente",
+        "2026-12-03T18:00:00Z",
+      ),
+    ).toBeUndefined();
+  });
+});

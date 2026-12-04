@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.7.0 — 04/12/2026
+
+Consulta de rutinas sin iniciar una sesión ni activar relojes. Acceso «Ver rutina de hoy» en Inicio antes/durante/después del entrenamiento; acceso desde cada rutina y próximas sesiones. El día realizado conserva el snapshot de su registro. Resúmenes por ejercicio y notas generales proceden de la sesión anterior de esa misma rutina, con fecha y texto completo. Sin cambios del esquema ni reescritura de datos existentes.
+
 ## 0.6.1 — 03/12/2026
 
 Resumen visible de anotaciones del entrenamiento anterior del mismo ejercicio junto al título de la sesión activa. Incluye fecha, rutina y notas generales/por serie; texto completo desplegable y contexto del equipo. No recupera notas más antiguas si la última sesión del ejercicio no tiene comentarios. Sin cambios de esquema ni modificaciones de registros existentes.

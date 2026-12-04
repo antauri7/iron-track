@@ -79,3 +79,10 @@ La edición de rutinas permite sustituir cada posición manteniendo la prescripc
 ## Anotaciones anteriores en 0.6.1
 
 `previousExerciseNotes` deriva un resumen de la última sesión no activa anterior que contiene el mismo ID de ejercicio. El equipo y la convención de carga no filtran las notas: las referencias numéricas siguen usando `comparable` por separado. Si la última sesión del ejercicio no tiene notas, no se reutilizan las de otra más antigua. Se incluyen comentarios generales y por serie, con identificación del lado; las apariciones repetidas del ejercicio en una sesión se etiquetan por bloque. La consulta no modifica datos y no consulta Papelera. El panel compacto de tres líneas está junto al título del ejercicio y permite desplegar el texto completo con fecha/rutina/equipo. Se restablece al cambiar de ejercicio.
+
+
+## Consulta de rutina en 0.7.0
+
+`/rutina/:routineId` presenta el plan actual; `?sesion=:id` presenta exclusivamente el snapshot de ese registro. Se valida la pertenencia de la sesión a la rutina y no se consulta Papelera. La vista no usa mutate, createSession, efectos ni temporizadores. Inicio enlaza al registro de hoy si existe (prioridad a sesión activa del día); en otro caso al plan previsto. Los accesos de Entrenar y Próximas sesiones consultan el plan sin iniciarlo.
+
+`previousRoutineSession` encuentra la sesión no activa de la misma rutina anterior al registro seleccionado o al momento de consulta. `exerciseNotesInSession` reúne las anotaciones de ese registro por ejercicio, sin buscar en otras rutinas ni fechas si un ejercicio carece de notas. El mismo componente compacto se reutiliza en sesión activa y consulta. Las referencias numéricas de entrenamiento permanecen independientes y no se modifican.

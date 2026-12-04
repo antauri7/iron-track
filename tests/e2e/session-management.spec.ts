@@ -706,3 +706,200 @@ test("no muestra anotaciones de otra fecha si la sesión anterior del ejercicio 
     }),
   ).toHaveCount(0);
 });
+
+async function previewSetup(page: Page, sessions: Session[]) {
+  await page.clock.setFixedTime(new Date("2026-12-04T18:00:00Z"));
+  await enter(page);
+  await seed(page, sessions);
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        const open = indexedDB.open("iron-track");
+        open.onsuccess = () => {
+          const db = open.result,
+            tx = db.transaction("state", "readwrite"),
+            store = tx.objectStore("state"),
+            get = store.get("main");
+          get.onsuccess = () => {
+            const row = get.result;
+            row.value.routines.forEach((r: any, i: number) => {
+              if (i === 0) r.day = 5;
+              else if (r.day === 5) r.archived = true;
+            });
+            store.put(row);
+          };
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.goto("/#/");
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Ver rutina de hoy", exact: true }),
+  ).toBeVisible();
+}
+
+test("consulta del día antes de entrenar muestra notas de la misma rutina sin crear sesión ni reloj", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const prior = createSession(
+    seedRoutines[0],
+    seedExercises,
+    "2026-12-01T18:00:00Z",
+  );
+  prior.status = "parcial";
+  prior.exercises[0].notes = "Anotación de esta misma rutina";
+  const other = createSession(
+    seedRoutines[0],
+    seedExercises,
+    "2026-12-03T18:00:00Z",
+  );
+  other.status = "parcial";
+  other.routineId = "otra";
+  other.exercises[0].notes = "Nota de otra rutina que no corresponde";
+  await previewSetup(page, [prior, other]);
+  const before = await read(page);
+  await page
+    .getByRole("link", { name: "Ver rutina de hoy", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Consulta antes de entrenar",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.locator(".previous-notes-preview").first()).toContainText(
+    "Anotación de esta misma rutina",
+  );
+  await expect(
+    page.getByText("Nota de otra rutina que no corresponde", { exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator(".session-clock")).toHaveCount(0);
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  await page.clock.setFixedTime(new Date("2026-12-04T18:01:00Z"));
+  await page.reload();
+  await expect(
+    page.getByRole("heading", {
+      name: "Consulta antes de entrenar",
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(await read(page)).toEqual(before);
+});
+
+test("consulta del día realizado conserva el snapshot aunque se haya editado la plantilla", async ({
+  page,
+}) => {
+  const prior = createSession(
+    seedRoutines[0],
+    seedExercises,
+    "2026-12-01T18:00:00Z",
+  );
+  prior.status = "parcial";
+  prior.exercises[0].notes = "Nota de la sesión pasada";
+  const done = createSession(
+    seedRoutines[0],
+    seedExercises,
+    "2026-12-04T17:00:00Z",
+  );
+  done.status = "completada";
+  done.endedAt = "2026-12-04T17:40:00Z";
+  done.exercises.forEach((ex) =>
+    ex.sets.forEach((set) =>
+      Object.assign(set, { weight: 30, reps: 8, rir: 2, status: "completada" }),
+    ),
+  );
+  await previewSetup(page, [prior, done]);
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        const o = indexedDB.open("iron-track");
+        o.onsuccess = () => {
+          const db = o.result,
+            tx = db.transaction("state", "readwrite"),
+            store = tx.objectStore("state"),
+            get = store.get("main");
+          get.onsuccess = () => {
+            const row = get.result;
+            row.value.routines[0].name = "Plantilla modificada después";
+            row.value.routines[0].version = 2;
+            row.value.routines[0].exercises[0].exerciseId = "ex-2";
+            store.put(row);
+          };
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      }),
+  );
+  await page.reload();
+  const before = await read(page);
+  await page
+    .getByRole("link", { name: "Ver rutina de hoy", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Entrenamiento registrado",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.locator(".page-heading h1")).toHaveText(
+    done.routineName + ".",
+  );
+  await expect(page.locator(".routine-preview-exercise h2").first()).toHaveText(
+    done.exercises[0].exercise.name,
+  );
+  await expect(page.locator(".previous-notes-preview").first()).toContainText(
+    "Nota de la sesión pasada",
+  );
+  await expect(
+    page.getByRole("link", {
+      name: "Ver registro completo en el historial",
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(await read(page)).toEqual(before);
+});
+
+test("consultar una rutina en curso no reinicia el calentamiento ni cambia sus registros", async ({
+  page,
+}) => {
+  const active = createSession(
+    seedRoutines[0],
+    seedExercises,
+    "2026-12-04T17:59:00Z",
+  );
+  active.warmup = {
+    startedAt: Date.parse(active.startedAt),
+    end: Date.parse("2026-12-04T18:04:00Z"),
+    target: 300,
+  };
+  await previewSetup(page, [active]);
+  const before = await read(page);
+  await page
+    .getByRole("link", { name: "Ver rutina de hoy", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Consulta del entrenamiento en curso",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.clock.setFixedTime(new Date("2026-12-04T18:01:00Z"));
+  expect(await read(page)).toEqual(before);
+  await page.goto("/#/rutina/no-existe");
+  await expect(
+    page.getByText("No se encontró esta rutina o sesión.", { exact: true }),
+  ).toBeVisible();
+  expect(await read(page)).toEqual(before);
+});

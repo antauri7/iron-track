@@ -16,6 +16,7 @@ import { initialState, gymAdditions } from "./seed";
 import { type State, type Profile, today } from "./model";
 import { Context, useApp, Empty, Field } from "./ui";
 import Home from "./Home";
+const RoutinePreview = lazy(() => import("./RoutinePreview"));
 const Train = lazy(() => import("./Train"));
 const Active = lazy(() => import("./Active"));
 const Progress = lazy(() => import("./Progress"));
@@ -204,6 +205,7 @@ export default function App() {
           <Suspense fallback={<Empty>Cargando módulo…</Empty>}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/rutina/:routineId" element={<RoutinePreview />} />
               <Route path="/entrenar" element={<Train />} />
               <Route path="/sesion/:id?" element={<Active />} />
               <Route path="/progreso" element={<Progress />} />

@@ -56,3 +56,7 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 ## Actualización 0.6.1: resumen de anotaciones
 
 39 pruebas unitarias y cuatro regresiones funcionales enfocadas aprobadas en Chromium/WebKit. Las pruebas nuevas verifican selección de la sesión correcta, notas generales/por serie, cambio de máquina, ausencia de notas antiguas cuando la última sesión no tiene comentarios, desplegado del texto completo, cambio de ejercicio y ausencia de desborde a 390 px. Comparación exacta de los registros antes/después: sin reescritura. CI ejecuta el conjunto completo de 86 casos funcionales.
+
+## Actualización 0.7.0: consulta sin iniciar entrenamiento
+
+41 pruebas unitarias y 92 funcionales aprobadas en Chromium/WebKit. Nuevas regresiones: consulta antes de entrenar sin crear sesión, notas de la misma rutina excluyendo otros entrenamientos que comparten ejercicio, consulta después de entrenar con snapshot pese a cambios de plantilla, conservación exacta del estado y del calentamiento activo, ruta inválida y ausencia de desborde a 390 px. Revisión visual WebKit a 390×844 de Inicio y consulta con anotaciones. Sin migraciones de esquema ni acceso a los registros del teléfono.

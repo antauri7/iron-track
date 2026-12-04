@@ -2646,3 +2646,48 @@ html {
   white-space: pre-wrap;
   margin: 5px 0 0;
 }
+
+.hero .routine-preview-link {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: 10px;
+  background: #162b43;
+  color: var(--text);
+}
+.routine-preview-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.routine-preview-info > div {
+  min-width: 0;
+}
+.routine-preview-info p {
+  margin-bottom: 8px;
+}
+.routine-preview-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.routine-preview-exercise {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.routine-preview-exercise h2 {
+  font-size: 24px;
+}
+.preview-notes-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .routine-preview-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .routine-preview-exercise h2 {
+    font-size: 22px;
+  }
+}

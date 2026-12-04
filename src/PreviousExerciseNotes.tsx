@@ -1,6 +1,9 @@
 import { MessageSquareText } from "lucide-react";
 import { dateLabel, type Session } from "./model";
-import { previousExerciseNotes } from "./tracking-engine";
+import {
+  previousExerciseNotes,
+  exerciseNotesInSession,
+} from "./tracking-engine";
 export default function PreviousExerciseNotes({
   sessions,
   active,
@@ -11,6 +14,14 @@ export default function PreviousExerciseNotes({
   exerciseId: string;
 }) {
   const reference = previousExerciseNotes(sessions, active, exerciseId);
+  return <ExerciseNoteSummary reference={reference} />;
+}
+
+export function ExerciseNoteSummary({
+  reference,
+}: {
+  reference: ReturnType<typeof exerciseNotesInSession>;
+}) {
   if (!reference) return null;
   return (
     <section

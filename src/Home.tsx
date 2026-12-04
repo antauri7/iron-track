@@ -35,6 +35,12 @@ function Home() {
           ex.sets.some((set) => set.status === "completada"),
         ),
     );
+  const previewSession =
+    active && dayKey(active.startedAt) === date ? active : recordedToday;
+  const previewRoutineId = previewSession?.routineId ?? routine?.id;
+  const previewUrl = previewRoutineId
+    ? `/rutina/${encodeURIComponent(previewRoutineId)}${previewSession ? `?sesion=${encodeURIComponent(previewSession.id)}` : ""}`
+    : null;
   const range = weekRange(date);
   const sessions = state.sessions.filter(
     (s) =>
@@ -134,6 +140,12 @@ function Home() {
                   : "Ver mis rutinas"}
             <ArrowUpRight size={20} />
           </button>
+          {previewUrl && (
+            <NavLink className="button routine-preview-link" to={previewUrl}>
+              <BookOpen size={18} />
+              Ver rutina de hoy
+            </NavLink>
+          )}
           <span className="hero-watermark">
             <Dumbbell />
           </span>
@@ -206,7 +218,9 @@ function Home() {
                 <button
                   className="schedule-item"
                   key={r.id}
-                  onClick={() => navigate("/entrenar")}
+                  onClick={() =>
+                    navigate(`/rutina/${encodeURIComponent(r.id)}`)
+                  }
                 >
                   <span className="day-box">
                     {["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"][r.day]}

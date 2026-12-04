@@ -83,7 +83,10 @@ export function previousExerciseNotes(
     )
     .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
     .find((s) => s.exercises.some((ex) => ex.exercise.id === exerciseId));
-  if (!previous) return null;
+  return previous ? exerciseNotesInSession(previous, exerciseId) : null;
+}
+
+export function exerciseNotesInSession(previous: Session, exerciseId: string) {
   const matches = previous.exercises.filter(
     (ex) => ex.exercise.id === exerciseId,
   );
@@ -111,4 +114,21 @@ export function previousExerciseNotes(
         ].join(" · "),
       }
     : null;
+}
+
+export function previousRoutineSession(
+  sessions: Session[],
+  routineId: string,
+  before = new Date().toISOString(),
+  excludeId?: string,
+) {
+  return sessions
+    .filter(
+      (s) =>
+        s.routineId === routineId &&
+        s.id !== excludeId &&
+        s.status !== "activa" &&
+        Date.parse(s.startedAt) < Date.parse(before),
+    )
+    .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0];
 }

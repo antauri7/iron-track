@@ -115,6 +115,12 @@ function Train() {
                 Iniciar entrenamiento
               </button>
               <div className="actions">
+                <NavLink
+                  className="button"
+                  to={`/rutina/${encodeURIComponent(r.id)}`}
+                >
+                  Ver rutina
+                </NavLink>
                 <button onClick={() => setEditing(structuredClone(r))}>
                   Editar
                 </button>
