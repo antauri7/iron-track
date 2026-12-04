@@ -24,6 +24,8 @@ export type Exercise = {
 };
 export type Planned = {
   exerciseId: string;
+  superset?: string;
+  dropSet?: boolean;
   sets: number;
   min: number;
   max: number;
@@ -61,6 +63,7 @@ export const setSchema = z.object({
     z.object({ weight: z.number().min(0), reps: z.number().int().min(1) }),
   ),
   restActual: z.number().min(0).optional(),
+  dropPreset: z.boolean().optional(),
 });
 export type SetLog = z.infer<typeof setSchema>;
 export type ExerciseSubstitution = {

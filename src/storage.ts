@@ -32,6 +32,8 @@ const exercise = z.object({
 const plan = z
   .object({
     exerciseId: z.string(),
+    superset: z.enum(["A", "B", "C"]).optional(),
+    dropSet: z.boolean().optional(),
     sets: z.number().int().min(1).max(30),
     min: z.number().int().min(1).max(100),
     max: z.number().int().min(1).max(100),
@@ -205,7 +207,7 @@ export const stateSchema = coreStateSchema.extend({
     .optional(),
 });
 export const backupSchema = z.object({
-  app: z.literal("IRON TRACK"),
+  app: z.enum(["IRON TRACK", "Kong Tracert Gym"]),
   version: z.literal(1),
   exportedAt: z.string(),
   data: stateSchema,
@@ -304,14 +306,14 @@ export async function exportBackup(
     includesPhotos: includePhotos,
   };
   const content = JSON.stringify({
-    app: "IRON TRACK",
+    app: "Kong Tracert Gym",
     version: 1,
     exportedAt: backupInfo.generatedAt,
     data: { ...state, backupInfo },
     photos,
   });
   download(
-    `iron-track-${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())}.json`,
+    `kong-tracert-gym-${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())}.json`,
     content,
   );
   return backupInfo;

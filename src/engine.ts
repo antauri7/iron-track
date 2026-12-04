@@ -65,10 +65,10 @@ export function createSession(
         sets: Array.from({ length: p.sets }, () =>
           e.unilateral
             ? [
-                blankSet("Efectiva", "izquierdo"),
-                blankSet("Efectiva", "derecho"),
+                plannedSet(p.dropSet, "izquierdo"),
+                plannedSet(p.dropSet, "derecho"),
               ]
-            : [blankSet()],
+            : [plannedSet(p.dropSet)],
         ).flat(),
       };
     }),
@@ -297,4 +297,50 @@ export function adjustWarmup(
   s.warmup.target = preset
     ? next
     : Math.max(next, Math.min(3600, s.warmup.target + change));
+}
+
+function plannedSet(drop = false, side: SetLog["side"] = "ambos"): SetLog {
+  const set = blankSet("Efectiva", side);
+  if (drop) prepareDropSet(set);
+  return set;
+}
+export function prepareDropSet(set: SetLog) {
+  if (set.status === "completada") return;
+  set.dropPreset = true;
+  set.type = "Descendente";
+  set.reps = 8;
+  set.segments = [
+    { weight: Math.round((set.weight ?? 0) * 0.8 * 100) / 100, reps: 10 },
+    { weight: Math.round((set.weight ?? 0) * 0.6 * 100) / 100, reps: 12 },
+  ];
+}
+export function supersetRoundComplete(
+  session: Session,
+  index: number,
+  setIndex: number,
+) {
+  const ex = session.exercises[index],
+    set = ex.sets[setIndex];
+  if (!ex.plan.superset || !isEffective(set)) return true;
+  const round = ex.sets
+    .slice(0, setIndex + 1)
+    .filter(
+      (s) =>
+        s.side === set.side &&
+        !["Calentamiento", "Aproximación"].includes(s.type),
+    ).length;
+  return session.exercises
+    .filter((e) => e.plan.superset === ex.plan.superset)
+    .every((e) => {
+      const both = e.sets.filter(
+        (s) => isEffective(s) && s.side === "ambos",
+      ).length;
+      const left = e.sets.filter(
+        (s) => isEffective(s) && s.side === "izquierdo",
+      ).length;
+      const right = e.sets.filter(
+        (s) => isEffective(s) && s.side === "derecho",
+      ).length;
+      return both + Math.min(left, right) >= round;
+    });
 }

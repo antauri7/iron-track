@@ -195,7 +195,7 @@ function ProfilePage() {
             </p>
             {install && (
               <button className="primary" onClick={() => install.prompt()}>
-                Instalar IRON TRACK
+                Instalar Kong Tracert Gym
               </button>
             )}
             <small>

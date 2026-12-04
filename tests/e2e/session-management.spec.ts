@@ -471,3 +471,163 @@ for (const width of [360, 390, 440]) {
       .toBe(true);
   });
 }
+
+test("edita ejercicios y métodos para próximas sesiones sin reescribir tres registros", async ({
+  page,
+}) => {
+  await enter(page);
+  const real = legacySessions(),
+    active = createSession(seedRoutines[0], seedExercises);
+  await seed(page, [...real, active]);
+  await page.goto("/#/entrenar");
+  await page
+    .getByRole("button", { name: "Editar", exact: true })
+    .first()
+    .click();
+  await page
+    .getByLabel("Ejercicio de la posición 1", { exact: true })
+    .selectOption("ex-glute-kick-machine");
+  await page
+    .getByLabel("Descendente 8/10/12 en posición 1", { exact: true })
+    .check();
+  await page
+    .getByLabel("Superserie de la posición 1", { exact: true })
+    .selectOption("A");
+  await page
+    .getByLabel("Superserie de la posición 2", { exact: true })
+    .selectOption("A");
+  await page.getByLabel("Series", { exact: true }).nth(0).fill("3");
+  await page.getByLabel("Series", { exact: true }).nth(1).fill("3");
+  await page
+    .getByRole("button", { name: "Guardar nueva versión", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Editar rutina", exact: true }),
+  ).toHaveCount(0);
+  await page.reload();
+  const stored = await read(page);
+  expect(stored.sessions).toEqual([...real, active]);
+  expect(stored.routines[0].version).toBe(2);
+  expect(stored.routines[0].exercises[0].exerciseId).toBe(
+    "ex-glute-kick-machine",
+  );
+  expect(stored.routines[0].exercises[0].dropSet).toBe(true);
+  expect(stored.routines[0].exercises[1].superset).toBe("A");
+});
+
+test("descendente visible conserva tramos y permite corregirlos en historial", async ({
+  page,
+}) => {
+  await enter(page);
+  const real = legacySessions(),
+    active = createSession(seedRoutines[0], seedExercises);
+  await seed(page, [...real, active]);
+  await page.goto("/#/sesion");
+  await page
+    .getByRole("button", { name: "Usar descendente 8/10/12", exact: true })
+    .first()
+    .click();
+  await page.getByLabel("Peso serie 1", { exact: true }).fill("30");
+  await expect(
+    page.getByLabel("Carga tramo 2 serie 1", { exact: true }),
+  ).toHaveValue("24");
+  await expect(
+    page.getByLabel("Carga tramo 3 serie 1", { exact: true }),
+  ).toHaveValue("18");
+  await page.getByLabel("RIR serie 1", { exact: true }).fill("2");
+  await page.getByLabel("Completar serie 1", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "Finalizar sesión", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Guardar y finalizar", exact: true })
+    .click();
+  await page.goto("/#/historial");
+  await page
+    .locator("section.card")
+    .filter({
+      has: page.getByRole("heading", { name: active.routineName, exact: true }),
+    })
+    .getByRole("button", { name: "Ver y editar", exact: true })
+    .click();
+  await page
+    .getByLabel("Carga descendente histórica 0-0-0", { exact: true })
+    .fill("25");
+  await page
+    .getByRole("button", { name: "Guardar correcciones", exact: true })
+    .click();
+  await expect(page.locator("form.modal")).toHaveCount(0);
+  await page.reload();
+  const state = await read(page);
+  expect(state.sessions.slice(0, 3)).toEqual(real);
+  expect(state.sessions[3].exercises[0].sets[0].segments).toEqual([
+    { weight: 25, reps: 10 },
+    { weight: 18, reps: 12 },
+  ]);
+});
+
+test("marca nueva y captura unilateral se ven sin desborde", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enter(page);
+  await expect(page).toHaveTitle("Kong Tracert Gym");
+  await expect(page.locator(".mobile-brand")).toContainText("KONG TRACERT");
+  const active = createSession(seedRoutines[0], seedExercises);
+  active.exercises[0].exercise = structuredClone(
+    seedExercises.find((ex) => ex.unilateral)!,
+  );
+  active.exercises[0].sets = [
+    structuredClone(active.exercises[0].sets[0]),
+    structuredClone(active.exercises[0].sets[1]),
+  ];
+  active.exercises[0].sets[0].side = "izquierdo";
+  active.exercises[0].sets[1].side = "derecho";
+  await seed(page, [active]);
+  await page.goto("/#/sesion");
+  await expect(
+    page.getByText("Repeticiones por lado", { exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+});
+
+test("superserie enlaza ejercicios y espera la ronda para iniciar descanso", async ({
+  page,
+}) => {
+  await enter(page);
+  const routine = structuredClone(seedRoutines[0]);
+  routine.exercises = routine.exercises.slice(0, 2);
+  routine.exercises.forEach((p) => {
+    p.superset = "A";
+    p.sets = 3;
+  });
+  const active = createSession(routine, seedExercises);
+  await seed(page, [active]);
+  await page.goto("/#/sesion");
+  await expect(
+    page.getByRole("heading", { name: "Superserie A", exact: true }),
+  ).toBeVisible();
+  async function completeFirst() {
+    await page.getByLabel("Peso serie 1", { exact: true }).fill("30");
+    await page.getByLabel("Repeticiones serie 1", { exact: true }).fill("8");
+    await page.getByLabel("RIR serie 1", { exact: true }).fill("2");
+    await page.getByLabel("Completar serie 1", { exact: true }).click();
+  }
+  await completeFirst();
+  expect((await read(page)).sessions[0].rest).toBeUndefined();
+  await page
+    .locator(".superset-panel")
+    .getByRole("button", {
+      name: active.exercises[1].exercise.name,
+      exact: true,
+    })
+    .click();
+  await completeFirst();
+  await expect
+    .poll(async () => Boolean((await read(page)).sessions[0].rest))
+    .toBe(true);
+});

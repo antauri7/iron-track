@@ -152,11 +152,30 @@ function Train() {
         <div className="modal-backdrop">
           <form
             className="modal large"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (!editing.exercises.length)
                 return notify("Agrega al menos un ejercicio.");
-              mutate((s) => {
+              const groups = [
+                ...new Set(
+                  editing.exercises.flatMap((p) =>
+                    p.superset ? [p.superset] : [],
+                  ),
+                ),
+              ];
+              for (const group of groups) {
+                const members = editing.exercises.filter(
+                  (p) => p.superset === group,
+                );
+                if (
+                  members.length < 2 ||
+                  new Set(members.map((p) => p.sets)).size > 1
+                )
+                  return notify(
+                    `La superserie ${group} necesita al menos dos ejercicios con el mismo número de series.`,
+                  );
+              }
+              const saved = await mutate((s) => {
                 const i = s.routines.findIndex((r) => r.id === editing.id);
                 const r = {
                   ...editing,
@@ -165,7 +184,11 @@ function Train() {
                 if (i < 0) s.routines.push(r);
                 else s.routines[i] = r;
               });
+              if (!saved) return;
               setEditing(null);
+              notify(
+                "Rutina guardada para próximas sesiones. El historial se conserva.",
+              );
             }}
           >
             <div className="row">
@@ -280,6 +303,68 @@ function Train() {
                     </button>
                   </div>
                 </div>
+                <Field label="Ejercicio de esta posición">
+                  <select
+                    aria-label={`Ejercicio de la posición ${i + 1}`}
+                    value={p.exerciseId}
+                    onChange={(event) => {
+                      const n = structuredClone(editing);
+                      n.exercises[i].exerciseId = event.target.value;
+                      setEditing(n);
+                    }}
+                  >
+                    {state.exercises.map((ex) => (
+                      <option value={ex.id} key={ex.id}>
+                        {ex.name} · {ex.equipment}
+                        {ex.unilateral ? " · por lado" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <div className="routine-methods">
+                  <label className="checkbox">
+                    <input
+                      type="checkbox"
+                      aria-label={`Descendente 8/10/12 en posición ${i + 1}`}
+                      checked={p.dropSet ?? false}
+                      onChange={(event) => {
+                        const n = structuredClone(editing);
+                        if (event.target.checked) {
+                          n.exercises[i].dropSet = true;
+                          n.exercises[i].min = 8;
+                          n.exercises[i].max = 8;
+                        } else delete n.exercises[i].dropSet;
+                        setEditing(n);
+                      }}
+                    />
+                    Descendente 8/10/12 · −20 % y −40 % del peso inicial
+                  </label>
+                  <Field label="Grupo de superserie">
+                    <select
+                      aria-label={`Superserie de la posición ${i + 1}`}
+                      value={p.superset ?? ""}
+                      onChange={(event) => {
+                        const n = structuredClone(editing);
+                        if (event.target.value)
+                          n.exercises[i].superset = event.target.value;
+                        else delete n.exercises[i].superset;
+                        setEditing(n);
+                      }}
+                    >
+                      <option value="">Sin grupo</option>
+                      {["A", "B", "C"].map((group) => (
+                        <option key={group} value={group}>
+                          Superserie {group}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <small>
+                    Los ejercicios del mismo grupo comparten ronda; el descanso
+                    automático llega al completar la ronda. Cada ejercicio
+                    conserva sus cargas.
+                  </small>
+                </div>
                 <div className="form-grid">
                   {(["sets", "min", "max", "rir", "rest"] as const).map(
                     (key, k) => (
@@ -299,7 +384,15 @@ function Train() {
                           required
                           type="number"
                           min={key === "rir" || key === "rest" ? 0 : 1}
-                          max={key === "rest" ? 600 : key === "rir" ? 10 : 100}
+                          max={
+                            key === "rest"
+                              ? 3600
+                              : key === "rir"
+                                ? 10
+                                : key === "sets"
+                                  ? 30
+                                  : 100
+                          }
                           value={p[key]}
                           onChange={(e) => {
                             const n = structuredClone(editing);

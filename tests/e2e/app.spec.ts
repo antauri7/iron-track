@@ -127,7 +127,7 @@ test("medida parcial y exportación JSON", async ({ page }) => {
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exportar respaldo JSON" }).click();
   const download = await pending;
-  expect(download.suggestedFilename()).toMatch(/iron-track.*\.json/);
+  expect(download.suggestedFilename()).toMatch(/kong-tracert-gym.*\.json/);
 });
 test("respaldo restaura registros y rechaza entradas inválidas", async ({
   page,

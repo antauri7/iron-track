@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.6.0 — 03/12/2026
+
+Nueva identidad Kong Tracert Gym y logo de gorila verde/azul. Edición directa de cada ejercicio de la rutina, plantilla descendente 8/10/12, grupos de superseries con descanso por ronda, tramos visibles y corregibles en el historial y aclaración de repeticiones por lado. Patada de glúteo en máquina disponible en el catálogo. Datos locales y respaldos anteriores compatibles; ninguna rutina ni sesión existente se reemplaza automáticamente.
+
 ## 0.5.0 — 03/12/2026
 
 Calentamiento previo al iniciar una sesión nueva: 5 minutos por defecto, opción de 7 minutos, ajustes de ±15/30 segundos y botón «Estoy listo». Al vencer o saltar el calentamiento comienza el tiempo real de entrenamiento, excluyendo la preparación. Recuperación al salir/volver y registro separado del calentamiento en el historial. Las sesiones anteriores y sus tiempos se conservan sin migración.

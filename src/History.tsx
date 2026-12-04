@@ -348,6 +348,9 @@ function History() {
             {selected.exercises.map((ex, i) => (
               <div key={i}>
                 <h3>{ex.exercise.name}</h3>
+                {ex.plan.superset && (
+                  <span className="tag">Superserie {ex.plan.superset}</span>
+                )}
                 {ex.substitutions?.length ? (
                   <details className="substitution-history">
                     <summary>Excepción de esta sesión · ver cambios</summary>
@@ -445,6 +448,44 @@ function History() {
                         <option key={v}>{v}</option>
                       ))}
                     </select>
+                    {s.type === "Descendente" && (
+                      <div className="drop-editor history-drops">
+                        <strong>Tramos de la misma serie · carga en kg</strong>
+                        {s.segments.map((segment, k) => (
+                          <div className="form-grid" key={k}>
+                            <Field label={`Carga tramo ${k + 2}`}>
+                              <Num
+                                label={`Carga descendente histórica ${i}-${j}-${k}`}
+                                value={segment.weight}
+                                onChange={(v) => {
+                                  const n = structuredClone(selected);
+                                  n.exercises[i].sets[j].segments[k].weight =
+                                    v ?? 0;
+                                  delete n.exercises[i].sets[j].dropPreset;
+                                  setSelected(n);
+                                }}
+                              />
+                            </Field>
+                            <Field label={`Reps tramo ${k + 2}`}>
+                              <Num
+                                label={`Reps descendentes históricas ${i}-${j}-${k}`}
+                                value={segment.reps}
+                                min={1}
+                                max={1000}
+                                step="1"
+                                onChange={(v) => {
+                                  const n = structuredClone(selected);
+                                  n.exercises[i].sets[j].segments[k].reps =
+                                    v ?? 1;
+                                  delete n.exercises[i].sets[j].dropPreset;
+                                  setSelected(n);
+                                }}
+                              />
+                            </Field>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

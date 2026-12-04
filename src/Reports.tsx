@@ -66,7 +66,7 @@ function Reports() {
               download(
                 `informe-${start}-${end}.json`,
                 JSON.stringify({
-                  app: "IRON TRACK",
+                  app: "Kong Tracert Gym",
                   type: "report",
                   start,
                   end,

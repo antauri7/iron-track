@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { registerSW } from "virtual:pwa-register";
 import { db } from "./storage";
-import { initialState } from "./seed";
+import { initialState, gymAdditions } from "./seed";
 import { type State, type Profile, today } from "./model";
 import { Context, useApp, Empty, Field } from "./ui";
 import Home from "./Home";
@@ -54,6 +54,10 @@ export default function App() {
       .get("main")
       .then((row) => {
         const value = row?.value ?? initialState();
+        for (const exercise of gymAdditions) {
+          if (!value.exercises.some((ex) => ex.id === exercise.id))
+            value.exercises.push(structuredClone(exercise));
+        }
         ref.current = value;
         setState(value);
       })
@@ -116,8 +120,12 @@ export default function App() {
   if (!state)
     return (
       <main className="loading">
-        <Dumbbell />
-        <h1>IRON TRACK</h1>
+        <img
+          className="onboarding-logo"
+          src="./kong-gorilla.png"
+          alt="Gorila de Kong Tracert Gym"
+        />
+        <h1>Kong Tracert Gym</h1>
         <p>{error || "Preparando tu espacio de entrenamiento…"}</p>
       </main>
     );
@@ -127,10 +135,10 @@ export default function App() {
         <aside>
           <NavLink className="brand" to="/">
             <span className="logo">
-              <Dumbbell />
+              <img src="./kong-gorilla.png" alt="" />
             </span>
             <span>
-              IRON TRACK<small>PERSONAL TRAINING SYSTEM</small>
+              KONG TRACERT<small>GYM · TU PROGRESO</small>
             </span>
           </NavLink>
           <nav>
@@ -153,7 +161,10 @@ export default function App() {
         <div className="content">
           <header>
             <NavLink className="mobile-brand" to="/">
-              <Dumbbell /> IRON TRACK
+              <img src="./kong-gorilla.png" alt="" />{" "}
+              <span>
+                KONG TRACERT <small>GYM</small>
+              </span>
             </NavLink>
             <span className="eyebrow desktop-only">
               TU ESPACIO. TU PROGRESO.
@@ -213,7 +224,7 @@ export default function App() {
             </Routes>
           </Suspense>
           <footer>
-            IRON TRACK · v{__APP_VERSION__}{" "}
+            Kong Tracert Gym · v{__APP_VERSION__}{" "}
             <span>Construye tu siguiente versión.</span>
           </footer>
         </div>
@@ -257,9 +268,13 @@ function Onboarding() {
         }}
       >
         <span className="logo">
-          <Dumbbell />
+          <img
+            className="onboarding-logo"
+            src="./kong-gorilla.png"
+            alt="Gorila de Kong Tracert Gym"
+          />
         </span>
-        <p className="eyebrow accent">BIENVENIDO A IRON TRACK</p>
+        <p className="eyebrow accent">BIENVENIDO A Kong Tracert Gym</p>
         <h1>
           Tu progreso
           <br />

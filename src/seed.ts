@@ -534,10 +534,23 @@ export const seedRoutines: Routine[] = [
 ];
 export const initialState = (): State => ({
   profile: null,
-  exercises: structuredClone(seedExercises),
+  exercises: structuredClone([...seedExercises, ...gymAdditions]),
   routines: structuredClone(seedRoutines),
   sessions: [],
   measurements: [],
   recovery: [],
   decisions: [],
 });
+
+export const gymAdditions: Exercise[] = [
+  {
+    id: "ex-glute-kick-machine",
+    name: "Patada de glúteo en máquina",
+    muscle: "Glúteos",
+    secondary: [],
+    equipment: "Máquina",
+    unilateral: true,
+    instruction:
+      "Registra la carga y las repeticiones de cada pierna por separado. Anota el identificador de tu máquina para comparar sesiones con el mismo equipo.",
+  },
+];

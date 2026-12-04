@@ -46,3 +46,8 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 ## Actualización 0.5.0: calentamiento previo
 
 33 pruebas unitarias y 74 funcionales en Chromium/WebKit. Nuevos casos: 5 minutos iniciales, preset de 7, suma/resta de segundos, guardado antes de recargar, «Estoy listo», transición automática, recuperación tras vencer fuera de la sección, cancelación y respaldo compatible. Se verifica que el inicio real excluya el calentamiento y que las sesiones anteriores sin el campo nuevo permanezcan iguales. Revisión visual móvil WebKit a 440×956, DPR 3. No se ha probado físicamente el modo instalado en un iPhone.
+
+
+## Actualización 0.6.0: Kong Tracert Gym
+
+37 pruebas unitarias aprobadas. Conjunto de 80 pruebas funcionales aprobado en Chromium/WebKit; tras añadir la prueba de superseries, cuatro comprobaciones enfocadas de descendentes y superseries también aprobadas (82 casos totales en CI). Se verifican edición persistente sin reescribir tres sesiones anteriores, cálculo y corrección histórica de tramos, conteo de series/tonelaje, respaldo de ambas identidades y reposo de la ronda con ambos lados. Revisión visual móvil de Inicio, editor y captura a 440×956 en WebKit. Sin acceso a datos del teléfono.

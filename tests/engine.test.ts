@@ -583,3 +583,81 @@ describe("calentamiento previo", () => {
     expect(parsed.data.sessions).toEqual(data.sessions);
   });
 });
+
+describe("rutinas personalizadas y métodos", () => {
+  it("prepara 8/10/12 sin duplicar series físicas y calcula los tramos", async () => {
+    const { prepareDropSet } = await import("../src/engine");
+    const s = createSession(seedRoutines[0], seedExercises);
+    const ex = s.exercises[0],
+      set = ex.sets[0];
+    set.weight = 30;
+    prepareDropSet(set);
+    set.rir = 2;
+    set.status = "completada";
+    expect(set.segments).toEqual([
+      { weight: 24, reps: 10 },
+      { weight: 18, reps: 12 },
+    ]);
+    expect(physicalSets(ex.sets)).toBe(1);
+    expect(tonnage(ex)).toBe(696);
+    const before = structuredClone(set);
+    prepareDropSet(set);
+    expect(set).toEqual(before);
+  });
+  it("aplica plantilla descendente a cada lado y conserva el snapshot", () => {
+    const routine = structuredClone(seedRoutines[0]);
+    routine.exercises[0].exerciseId = seedExercises.find(
+      (ex) => ex.unilateral,
+    )!.id;
+    routine.exercises[0].dropSet = true;
+    routine.exercises[0].superset = "A";
+    const s = createSession(routine, seedExercises);
+    expect(s.exercises[0].sets[0].side).toBe("izquierdo");
+    expect(s.exercises[0].sets[1].side).toBe("derecho");
+    expect(
+      s.exercises[0].sets.every(
+        (set) => set.type === "Descendente" && set.reps === 8,
+      ),
+    ).toBe(true);
+    delete routine.exercises[0].dropSet;
+    expect(s.exercises[0].plan.dropSet).toBe(true);
+  });
+  it("descansa una superserie solo después de completar la ronda y ambos lados", async () => {
+    const { supersetRoundComplete } = await import("../src/engine");
+    const routine = structuredClone(seedRoutines[0]);
+    routine.exercises = routine.exercises.slice(0, 2);
+    routine.exercises[1].exerciseId = seedExercises.find(
+      (ex) => ex.unilateral,
+    )!.id;
+    routine.exercises.forEach((p) => {
+      p.superset = "A";
+    });
+    const s = createSession(routine, seedExercises);
+    s.exercises[0].sets[0].status = "completada";
+    expect(supersetRoundComplete(s, 0, 0)).toBe(false);
+    s.exercises[1].sets[0].status = "completada";
+    expect(supersetRoundComplete(s, 1, 0)).toBe(false);
+    s.exercises[1].sets[1].status = "completada";
+    expect(supersetRoundComplete(s, 1, 1)).toBe(true);
+  });
+  it("acepta respaldos de ambas identidades y conserva los métodos", () => {
+    const data = initialState();
+    data.routines[0].exercises[0].dropSet = true;
+    data.routines[0].exercises[0].superset = "B";
+    data.sessions.push(createSession(data.routines[0], data.exercises));
+    for (const app of ["IRON TRACK", "Kong Tracert Gym"]) {
+      const parsed = validateBackup(
+        JSON.parse(
+          JSON.stringify({
+            app,
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            data,
+          }),
+        ),
+      );
+      expect(parsed.data.sessions).toEqual(data.sessions);
+      expect(parsed.data.routines).toEqual(data.routines);
+    }
+  });
+});

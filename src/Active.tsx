@@ -1,3 +1,4 @@
+import DropSetEditor from "./DropSetEditor";
 import Warmup from "./Warmup";
 import SubstituteExercise from "./SubstituteExercise";
 import SessionRemoval from "./SessionRemoval";
@@ -25,7 +26,14 @@ import {
   type SetLog,
   blankSet,
 } from "./model";
-import { physicalSets, remaining, seconds, comparable } from "./engine";
+import {
+  physicalSets,
+  remaining,
+  seconds,
+  comparable,
+  prepareDropSet,
+  supersetRoundComplete,
+} from "./engine";
 import { useApp, Card, Empty, Field, Num, toKg, fromKg } from "./ui";
 function Active() {
   const { state, mutate, notify } = useApp();
@@ -125,7 +133,7 @@ function Active() {
           0,
           Math.floor((Date.now() - s.rest.started) / 1000),
         );
-      if (state.profile?.autoRest)
+      if (state.profile?.autoRest && supersetRoundComplete(s, index, i))
         s.rest = {
           end: Date.now() + current.plan.rest * 1000,
           target: current.plan.rest,
@@ -305,6 +313,38 @@ function Active() {
               </details>
             )}
           </Card>
+          {current.exercise.unilateral && (
+            <div className="alert unilateral-help">
+              <strong>Repeticiones por lado</strong>
+              <p>
+                Ejemplo: 8 con izquierda y 8 con derecha se registran como 8 en
+                cada lado, con la carga usada por ese lado. No sumes 16 en una
+                sola fila.
+              </p>
+            </div>
+          )}
+          {current.plan.superset && (
+            <Card className="superset-panel">
+              <h3>Superserie {current.plan.superset}</h3>
+              <p>
+                Completa una ronda de estos ejercicios antes del descanso
+                automático.
+              </p>
+              <div className="actions">
+                {session.exercises.map((ex, position) =>
+                  ex.plan.superset === current.plan.superset ? (
+                    <button
+                      key={position}
+                      className={position === index ? "primary" : ""}
+                      onClick={() => setIndex(position)}
+                    >
+                      {ex.exercise.name}
+                    </button>
+                  ) : null,
+                )}
+              </div>
+            </Card>
+          )}
           <Card className="set-card">
             <div className="set-head">
               <span>Serie</span>
@@ -344,6 +384,12 @@ function Active() {
                     onChange={(v) =>
                       editSet(i, (s) => {
                         s.weight = toKg(v, unit);
+                        if (
+                          s.dropPreset &&
+                          s.type === "Descendente" &&
+                          s.status !== "completada"
+                        )
+                          prepareDropSet(s);
                       })
                     }
                     label={`Peso serie ${i + 1}`}
@@ -493,59 +539,23 @@ function Active() {
                       <Trash2 size={16} />
                     </button>
                   </div>
-                  {set.type === "Descendente" && (
-                    <div>
-                      <small>
-                        Los segmentos no suman series físicas independientes.
-                      </small>
-                      {set.segments.map((d, j) => (
-                        <div className="form-grid" key={j}>
-                          <Field label={`Carga segmento ${j + 1} (${unit})`}>
-                            <Num
-                              label="Carga segmento"
-                              value={fromKg(d.weight, unit)}
-                              onChange={(v) =>
-                                editSet(i, (s) => {
-                                  s.segments[j].weight = toKg(v, unit) ?? 0;
-                                })
-                              }
-                            />
-                          </Field>
-                          <Field label="Repeticiones">
-                            <Num
-                              label="Repeticiones segmento"
-                              value={d.reps}
-                              min={1}
-                              onChange={(v) =>
-                                editSet(i, (s) => {
-                                  s.segments[j].reps = v ?? 1;
-                                })
-                              }
-                            />
-                          </Field>
-                          <button
-                            onClick={() =>
-                              editSet(i, (s) => {
-                                s.segments.splice(j, 1);
-                              })
-                            }
-                          >
-                            Quitar segmento
-                          </button>
-                        </div>
-                      ))}
-                      <button
-                        onClick={() =>
-                          editSet(i, (s) => {
-                            s.segments.push({ weight: 0, reps: 1 });
-                          })
-                        }
-                      >
-                        Agregar segmento
-                      </button>
-                    </div>
-                  )}
                 </details>
+                {set.type === "Descendente" ? (
+                  <DropSetEditor
+                    set={set}
+                    index={i}
+                    unit={unit}
+                    edit={(fn) => editSet(i, fn)}
+                  />
+                ) : (
+                  <button
+                    className="subtle"
+                    disabled={set.status === "completada"}
+                    onClick={() => editSet(i, prepareDropSet)}
+                  >
+                    Usar descendente 8/10/12
+                  </button>
+                )}
               </div>
             ))}
             <button

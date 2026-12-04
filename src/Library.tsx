@@ -4,7 +4,7 @@ import { Dumbbell, Plus, Search } from "lucide-react";
 import { muscles, uid } from "./model";
 import { useApp, Card, Field } from "./ui";
 function Library() {
-  const { state, mutate } = useApp();
+  const { state, mutate, notify } = useApp();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Todos");
   const [draft, setDraft] = useState(false);
@@ -62,7 +62,9 @@ function Library() {
               <small>
                 Secundarios:{" "}
                 {e.secondary.join(", ") || "Sin clasificación adicional"}.{" "}
-                {e.unilateral ? "Registro bilateral separado." : ""}
+                {e.unilateral
+                  ? "Unilateral: registra cada lado por separado."
+                  : ""}
               </small>
               <details>
                 <summary>Alternativas del mismo grupo</summary>
@@ -84,10 +86,10 @@ function Library() {
         <div className="modal-backdrop">
           <form
             className="modal"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              mutate((s) =>
+              const saved = await mutate((s) =>
                 s.exercises.push({
                   id: uid(),
                   name: String(f.get("name")),
@@ -98,7 +100,9 @@ function Library() {
                   instruction: String(f.get("instruction")),
                 }),
               );
+              if (!saved) return;
               setDraft(false);
+              notify("Ejercicio guardado. Ya puedes elegirlo en tus rutinas.");
             }}
           >
             <h2>Ejercicio personalizado</h2>
