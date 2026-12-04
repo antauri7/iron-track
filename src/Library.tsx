@@ -1,3 +1,5 @@
+import ExerciseGuide from "./ExerciseGuide";
+import { guideFor } from "./exercise-guides";
 import ExerciseVisual from "./ExerciseVisual";
 import { useState } from "react";
 import { Dumbbell, Plus, Search } from "lucide-react";
@@ -58,7 +60,11 @@ function Library() {
               <ExerciseVisual muscle={e.muscle} />
               <h3>{e.name}</h3>
               <p className="accent">{e.muscle}</p>
-              <p>{e.instruction}</p>
+              <p>{guideFor(e)?.setup ?? e.instruction}</p>
+              <details>
+                <summary>Ver guía visual e instrucciones</summary>
+                <ExerciseGuide exercise={e} />
+              </details>
               <small>
                 Secundarios:{" "}
                 {e.secondary.join(", ") || "Sin clasificación adicional"}.{" "}

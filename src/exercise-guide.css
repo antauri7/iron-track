@@ -1,0 +1,124 @@
+/* Original execution diagrams, independent from saved training data. */
+.specific-guide {
+  margin-block: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.specific-guide h4 {
+  font-size: 1rem;
+  margin: 1.4rem 0 0.5rem;
+  color: var(--text, #f4f6f8);
+}
+.specific-guide p {
+  line-height: 1.65;
+}
+.specific-guide ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+.specific-guide li {
+  padding-left: 0.3rem;
+  margin-block: 0.65rem;
+  line-height: 1.6;
+}
+.movement-diagram {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #0d1520;
+  border: 1px solid #293747;
+  border-radius: 18px;
+}
+.movement-poses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.movement-poses > div {
+  min-width: 0;
+  text-align: center;
+}
+.movement-poses > div + div {
+  border-left: 1px solid #293747;
+}
+.movement-poses span {
+  display: block;
+  color: #b9f34b;
+  font-size: 0.78rem;
+}
+.movement-poses svg {
+  display: block;
+  width: 100%;
+  max-height: 245px;
+  margin: 0.6rem auto;
+}
+.movement-diagram > figcaption {
+  color: #9aabba;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.guide-cue,
+.guide-personal {
+  padding: 1rem;
+  border-left: 3px solid #b9f34b;
+  border-radius: 0 10px 10px 0;
+  background: #172333;
+  margin: 1rem 0;
+}
+.guide-cue p,
+.guide-personal p {
+  margin: 0.5rem 0 0;
+}
+.grip-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.grip-options figure {
+  margin: 0;
+  padding: 0.45rem;
+  background: #0d1520;
+  border: 1px solid #293747;
+  border-radius: 12px;
+  min-width: 0;
+}
+.grip-options figure.recommended {
+  border-color: #b9f34b;
+}
+.grip-options svg {
+  width: 100%;
+  max-height: 110px;
+  display: block;
+}
+.grip-options figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+.grip-options strong {
+  color: #f4f6f8;
+  font-size: 0.88rem;
+}
+.grip-selected {
+  color: #b9f34b;
+  font-size: 0.66rem;
+}
+.guide-sources a {
+  display: block;
+  margin: 0.7rem 0;
+  color: #72cced;
+  text-decoration: underline;
+}
+@media (max-width: 390px) {
+  .movement-diagram {
+    padding: 0.65rem;
+  }
+  .grip-options {
+    gap: 0.3rem;
+  }
+  .grip-options figure {
+    padding: 0.35rem;
+  }
+}

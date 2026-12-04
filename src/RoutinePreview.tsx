@@ -1,3 +1,4 @@
+import ExerciseGuide from "./ExerciseGuide";
 import { NavLink, useParams, useSearchParams } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import { dateLabel, dayKey } from "./model";
@@ -165,7 +166,7 @@ export default function RoutinePreview() {
             {exercise?.instruction && (
               <details>
                 <summary>Ver instrucciones del ejercicio</summary>
-                <p>{exercise.instruction}</p>
+                <ExerciseGuide exercise={exercise} />
               </details>
             )}
           </Card>

@@ -60,3 +60,11 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 ## Actualización 0.7.0: consulta sin iniciar entrenamiento
 
 41 pruebas unitarias y 92 funcionales aprobadas en Chromium/WebKit. Nuevas regresiones: consulta antes de entrenar sin crear sesión, notas de la misma rutina excluyendo otros entrenamientos que comparten ejercicio, consulta después de entrenar con snapshot pese a cambios de plantilla, conservación exacta del estado y del calentamiento activo, ruta inválida y ausencia de desborde a 390 px. Revisión visual WebKit a 390×844 de Inicio y consulta con anotaciones. Sin migraciones de esquema ni acceso a los registros del teléfono.
+
+## Guías visuales v0.8.0 — 04/12/2026
+
+- `npm test`: 45 pruebas aprobadas. Cobertura de los 45 ejercicios, variantes de agarre y femoral, respeto a ejercicios personalizados e instrucciones personales, y conservación de snapshots.
+- `npm run test:e2e`: 94 pruebas aprobadas en Chromium y WebKit. La nueva prueba abre guías en biblioteca, consulta y sesión activa, verifica lectura sin crear sesiones y ausencia de desborde horizontal a 390 px.
+- Tras integrar los estilos, la prueba nueva se repitió en ambos navegadores: 2 aprobadas. Revisión de captura móvil del entrenamiento y sus diagramas, manos, textos y campos.
+- `npm run build` y validación de lockfile mediante `npm ci --ignore-scripts --dry-run --no-audit --no-fund`: aprobadas.
+- Sin cambios de esquema, almacenamiento, snapshots ni lógica del entrenamiento.

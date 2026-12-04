@@ -4,7 +4,7 @@ import Warmup from "./Warmup";
 import SubstituteExercise from "./SubstituteExercise";
 import SessionRemoval from "./SessionRemoval";
 import { scrollToTop } from "./navigation";
-import ExerciseVisual from "./ExerciseVisual";
+import ExerciseGuide from "./ExerciseGuide";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
@@ -259,15 +259,7 @@ function Active() {
               <summary>
                 Técnica, equipo y sustitución <ChevronRight size={16} />
               </summary>
-              <ExerciseVisual muscle={current.exercise.muscle} />
-              <div className="technique">
-                <Dumbbell />
-                <p>{current.exercise.instruction}</p>
-              </div>
-              <small>
-                La guía muestra el grupo muscular; la ilustración específica de
-                ejecución está pendiente de revisión técnica.
-              </small>
+              <ExerciseGuide exercise={current.exercise} />
               <div className="form-grid">
                 <Field label="Identificador del equipo / máquina">
                   <input
