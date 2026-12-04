@@ -51,3 +51,8 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 ## Actualización 0.6.0: Kong Tracert Gym
 
 37 pruebas unitarias aprobadas. Conjunto de 80 pruebas funcionales aprobado en Chromium/WebKit; tras añadir la prueba de superseries, cuatro comprobaciones enfocadas de descendentes y superseries también aprobadas (82 casos totales en CI). Se verifican edición persistente sin reescribir tres sesiones anteriores, cálculo y corrección histórica de tramos, conteo de series/tonelaje, respaldo de ambas identidades y reposo de la ronda con ambos lados. Revisión visual móvil de Inicio, editor y captura a 440×956 en WebKit. Sin acceso a datos del teléfono.
+
+
+## Actualización 0.6.1: resumen de anotaciones
+
+39 pruebas unitarias y cuatro regresiones funcionales enfocadas aprobadas en Chromium/WebKit. Las pruebas nuevas verifican selección de la sesión correcta, notas generales/por serie, cambio de máquina, ausencia de notas antiguas cuando la última sesión no tiene comentarios, desplegado del texto completo, cambio de ejercicio y ausencia de desborde a 390 px. Comparación exacta de los registros antes/después: sin reescritura. CI ejecuta el conjunto completo de 86 casos funcionales.

@@ -631,3 +631,78 @@ test("superserie enlaza ejercicios y espera la ronda para iniciar descanso", asy
     .poll(async () => Boolean((await read(page)).sessions[0].rest))
     .toBe(true);
 });
+
+test("resumen superior cambia por ejercicio y conserva notas completas sin reescribir registros", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enter(page);
+  const prior = createSession(
+    seedRoutines[0],
+    seedExercises,
+    new Date(Date.now() - 86400000).toISOString(),
+  );
+  prior.status = "completada";
+  prior.exercises[0].machine = "Máquina alternativa";
+  prior.exercises[0].notes =
+    "El banco estaba ocupado. " + "Anotación larga del ejercicio. ".repeat(30);
+  prior.exercises[0].sets[0].notes = "Trabajé cada pierna por separado";
+  prior.exercises[1].notes = "Ajustar asiento a posición 4";
+  const active = createSession(seedRoutines[0], seedExercises);
+  await seed(page, [prior, active]);
+  await page.goto("/#/sesion");
+  const summary = page.getByRole("region", {
+    name: "Anotaciones del entrenamiento anterior",
+    exact: true,
+  });
+  await expect(summary).toBeVisible();
+  await expect(summary.locator(".previous-notes-preview")).toContainText(
+    "El banco estaba ocupado.",
+  );
+  await summary.getByText("Ver anotaciones completas", { exact: true }).click();
+  await expect(summary.locator(".previous-note").last()).toContainText(
+    "Trabajé cada pierna por separado",
+  );
+  await expect(summary).toContainText("Equipo registrado: Máquina alternativa");
+  const titleBox = await page.locator(".exercise-title").boundingBox(),
+    summaryBox = await summary.boundingBox();
+  expect(summaryBox!.y).toBeGreaterThan(titleBox!.y);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  await page.getByLabel("Ir a ejercicio", { exact: true }).selectOption("1");
+  await expect(summary).toContainText("Ajustar asiento a posición 4");
+  await expect(summary.locator("details")).not.toHaveAttribute("open", "");
+  expect((await read(page)).sessions).toEqual([prior, active]);
+});
+
+test("no muestra anotaciones de otra fecha si la sesión anterior del ejercicio no tenía notas", async ({
+  page,
+}) => {
+  await enter(page);
+  const old = createSession(
+    seedRoutines[0],
+    seedExercises,
+    new Date(Date.now() - 172800000).toISOString(),
+  );
+  old.status = "completada";
+  old.exercises[0].notes = "Nota antigua que no corresponde";
+  const prior = createSession(
+    seedRoutines[0],
+    seedExercises,
+    new Date(Date.now() - 86400000).toISOString(),
+  );
+  prior.status = "completada";
+  const active = createSession(seedRoutines[0], seedExercises);
+  await seed(page, [old, prior, active]);
+  await page.goto("/#/sesion");
+  await expect(page.locator(".exercise-title")).toBeVisible();
+  await expect(
+    page.getByRole("region", {
+      name: "Anotaciones del entrenamiento anterior",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+});

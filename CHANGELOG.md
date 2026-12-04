@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.6.1 — 03/12/2026
+
+Resumen visible de anotaciones del entrenamiento anterior del mismo ejercicio junto al título de la sesión activa. Incluye fecha, rutina y notas generales/por serie; texto completo desplegable y contexto del equipo. No recupera notas más antiguas si la última sesión del ejercicio no tiene comentarios. Sin cambios de esquema ni modificaciones de registros existentes.
+
 ## 0.6.0 — 03/12/2026
 
 Nueva identidad Kong Tracert Gym y logo de gorila verde/azul. Edición directa de cada ejercicio de la rutina, plantilla descendente 8/10/12, grupos de superseries con descanso por ronda, tramos visibles y corregibles en el historial y aclaración de repeticiones por lado. Patada de glúteo en máquina disponible en el catálogo. Datos locales y respaldos anteriores compatibles; ninguna rutina ni sesión existente se reemplaza automáticamente.

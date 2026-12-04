@@ -65,3 +65,50 @@ export function weekDays(state: State, date: string) {
     };
   });
 }
+
+/** Latest earlier workout containing this exercise, even if its machine changed.
+ * Empty notes in that workout deliberately hide older, potentially stale notes.
+ */
+export function previousExerciseNotes(
+  sessions: Session[],
+  active: Session,
+  exerciseId: string,
+) {
+  const previous = sessions
+    .filter(
+      (s) =>
+        s.id !== active.id &&
+        s.status !== "activa" &&
+        Date.parse(s.startedAt) < Date.parse(active.startedAt),
+    )
+    .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+    .find((s) => s.exercises.some((ex) => ex.exercise.id === exerciseId));
+  if (!previous) return null;
+  const matches = previous.exercises.filter(
+    (ex) => ex.exercise.id === exerciseId,
+  );
+  const notes: { label: string; text: string }[] = [];
+  matches.forEach((ex, block) => {
+    const prefix = matches.length > 1 ? `Bloque ${block + 1} · ` : "";
+    if (ex.notes?.trim())
+      notes.push({ label: `${prefix}Ejercicio`, text: ex.notes.trim() });
+    ex.sets.forEach((set, index) => {
+      if (set.notes.trim())
+        notes.push({
+          label: `${prefix}Serie ${index + 1}${set.side === "ambos" ? "" : set.side === "izquierdo" ? " · izquierda" : " · derecha"}`,
+          text: set.notes.trim(),
+        });
+    });
+  });
+  return notes.length
+    ? {
+        session: previous,
+        notes,
+        equipment: [
+          ...new Set(
+            matches.map((ex) => ex.machine.trim() || ex.exercise.equipment),
+          ),
+        ].join(" · "),
+      }
+    : null;
+}

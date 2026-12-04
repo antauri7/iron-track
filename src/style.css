@@ -2589,5 +2589,60 @@ html {
     gap: 8px;
   }
 }
-.history-drops { grid-column: 1 / -1; }
-.onboarding-logo { width: 80px; height: 80px; object-fit: contain; margin: 0 auto 16px; }
+.history-drops {
+  grid-column: 1 / -1;
+}
+.onboarding-logo {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  margin: 0 auto 16px;
+}
+
+.previous-exercise-notes {
+  padding: 14px 16px;
+  margin: 0 0 18px;
+  border: 1px solid #375575;
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: #102035;
+  overflow-wrap: anywhere;
+}
+.previous-notes-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+.previous-exercise-notes > small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.previous-notes-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  font-size: 15px;
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.previous-exercise-notes details {
+  margin: 0;
+}
+.previous-exercise-notes summary {
+  min-height: 44px;
+  font-size: 14px;
+}
+.previous-note {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.previous-note p {
+  white-space: pre-wrap;
+  margin: 5px 0 0;
+}

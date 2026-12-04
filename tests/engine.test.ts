@@ -661,3 +661,75 @@ describe("rutinas personalizadas y métodos", () => {
     }
   });
 });
+
+describe("anotaciones anteriores del ejercicio", () => {
+  it("usa la última sesión del ejercicio aunque haya cambiado el equipo y reúne notas por serie", async () => {
+    const { previousExerciseNotes } = await import("../src/tracking-engine");
+    const prior = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-01T18:00:00Z",
+    );
+    prior.status = "parcial";
+    prior.exercises[0].notes = "Banco ocupado";
+    prior.exercises[0].machine = "Máquina alternativa";
+    prior.exercises[0].sets[0].notes = "Fue unilateral";
+    prior.exercises[0].sets[0].side = "izquierdo";
+    const active = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-03T18:00:00Z",
+    );
+    const records = [prior, active],
+      before = structuredClone(records);
+    const result = previousExerciseNotes(
+      records,
+      active,
+      active.exercises[0].exercise.id,
+    )!;
+    expect(result.session.id).toBe(prior.id);
+    expect(result.equipment).toBe("Máquina alternativa");
+    expect(result.notes).toEqual([
+      { label: "Ejercicio", text: "Banco ocupado" },
+      { label: "Serie 1 · izquierda", text: "Fue unilateral" },
+    ]);
+    expect(records).toEqual(before);
+  });
+  it("no recupera una nota antigua si el entrenamiento anterior no tenía anotaciones", async () => {
+    const { previousExerciseNotes } = await import("../src/tracking-engine");
+    const old = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-11-28T18:00:00Z",
+    );
+    old.status = "completada";
+    old.exercises[0].notes = "Nota vieja";
+    const last = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-01T18:00:00Z",
+    );
+    last.status = "completada";
+    last.exercises[0].notes = "   ";
+    const active = createSession(
+      seedRoutines[0],
+      seedExercises,
+      "2026-12-03T18:00:00Z",
+    );
+    expect(
+      previousExerciseNotes(
+        [old, last, active],
+        active,
+        active.exercises[0].exercise.id,
+      ),
+    ).toBeNull();
+    last.exercises[0].exercise.id = "otro";
+    expect(
+      previousExerciseNotes(
+        [old, last, active],
+        active,
+        active.exercises[0].exercise.id,
+      )!.session.id,
+    ).toBe(old.id);
+  });
+});

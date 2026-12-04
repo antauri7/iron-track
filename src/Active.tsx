@@ -1,3 +1,4 @@
+import PreviousExerciseNotes from "./PreviousExerciseNotes";
 import DropSetEditor from "./DropSetEditor";
 import Warmup from "./Warmup";
 import SubstituteExercise from "./SubstituteExercise";
@@ -220,6 +221,12 @@ function Active() {
               </select>
             </div>
             <h1 className="exercise-title">{current.exercise.name}</h1>
+            <PreviousExerciseNotes
+              key={`${session.id}:${current.exercise.id}`}
+              sessions={state.sessions}
+              active={session}
+              exerciseId={current.exercise.id}
+            />
             <div className="badges">
               <span>
                 {current.plan.min}–{current.plan.max} reps
@@ -306,12 +313,6 @@ function Active() {
             <small>
               Se guarda automáticamente para este ejercicio y esta sesión.
             </small>
-            {previous?.notes && (
-              <details>
-                <summary>Comentario de la sesión comparable anterior</summary>
-                <p>{previous.notes}</p>
-              </details>
-            )}
           </Card>
           {current.exercise.unilateral && (
             <div className="alert unilateral-help">
