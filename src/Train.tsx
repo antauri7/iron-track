@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Play, Plus, Trash2, Copy } from "lucide-react";
@@ -205,6 +206,7 @@ function Train() {
             </div>
             <Field label="Nombre">
               <input
+                {...textEntryProps}
                 required
                 value={editing.name}
                 onChange={(e) =>
@@ -389,6 +391,8 @@ function Train() {
                         <input
                           required
                           type="number"
+                          inputMode="numeric"
+                          step="1"
                           min={key === "rir" || key === "rest" ? 0 : 1}
                           max={
                             key === "rest"

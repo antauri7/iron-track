@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import { useState } from "react";
 import {
   Plus,
@@ -117,6 +118,7 @@ export default function Journal() {
                 <span className="review-number">0{i + 1}</span>
                 <Field label={label}>
                   <textarea
+                    {...textEntryProps}
                     aria-label={label}
                     maxLength={2000}
                     placeholder={placeholder}
@@ -311,6 +313,7 @@ export default function Journal() {
             <h2>Una meta que tenga sentido para ti</h2>
             <Field label="Nombre de la meta">
               <input
+                {...textEntryProps}
                 required
                 maxLength={120}
                 value={draft.title}

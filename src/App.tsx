@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { NavLink, Routes, Route } from "react-router-dom";
 import {
@@ -288,6 +289,7 @@ function Onboarding() {
         </p>
         <Field label="¿Cómo te llamas? (opcional)">
           <input
+            {...textEntryProps}
             autoFocus
             value={name}
             maxLength={80}

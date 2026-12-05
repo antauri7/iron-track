@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import { useEffect, useState } from "react";
 import { Download, Upload, Trash2 } from "lucide-react";
 import { db, validateBackup, exportBackup } from "./storage";
@@ -58,6 +59,7 @@ function ProfilePage() {
           </p>
           <Field label="Nombre">
             <input
+              {...textEntryProps}
               value={profile.name}
               onChange={(e) => change("name", e.target.value)}
             />
@@ -89,6 +91,7 @@ function ProfilePage() {
           </small>
           <Field label="Experiencia de entrenamiento">
             <input
+              {...textEntryProps}
               value={profile.experience}
               placeholder="Escribe tu experiencia"
               onChange={(e) => change("experience", e.target.value)}
@@ -109,6 +112,7 @@ function ProfilePage() {
           <Field label="Tiempo disponible (minutos)">
             <Num
               label="Tiempo disponible"
+              step="1"
               min={15}
               max={300}
               value={profile.minutes}

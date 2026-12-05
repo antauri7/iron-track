@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import { useState } from "react";
 import type { SessionExercise } from "./model";
 import { substituteExercise } from "./engine";
@@ -71,6 +72,7 @@ export default function SubstituteExercise({
           <>
             <Field label="Buscar alternativa">
               <input
+                {...textEntryProps}
                 aria-label="Buscar alternativa"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -101,6 +103,7 @@ export default function SubstituteExercise({
             </small>
             <Field label="Motivo del cambio">
               <textarea
+                {...textEntryProps}
                 aria-label="Motivo del cambio"
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}

@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import ExerciseGuide from "./ExerciseGuide";
 import { guideFor } from "./exercise-guides";
 import ExerciseVisual from "./ExerciseVisual";
@@ -26,6 +27,7 @@ function Library() {
       <div className="search">
         <Search size={20} />
         <input
+          {...textEntryProps}
           aria-label="Buscar ejercicios"
           placeholder="Buscar ejercicio o equipo…"
           value={search}
@@ -113,7 +115,7 @@ function Library() {
           >
             <h2>Ejercicio personalizado</h2>
             <Field label="Nombre">
-              <input required name="name" />
+              <input {...textEntryProps} required name="name" />
             </Field>
             <Field label="Músculo principal">
               <select name="muscle">
@@ -137,7 +139,7 @@ function Library() {
               </select>
             </Field>
             <Field label="Instrucciones personales">
-              <textarea required name="instruction" />
+              <textarea {...textEntryProps} required name="instruction" />
             </Field>
             <label className="checkbox">
               <input type="checkbox" name="unilateral" />

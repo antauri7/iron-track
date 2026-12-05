@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import PreviousExerciseNotes from "./PreviousExerciseNotes";
 import DropSetEditor from "./DropSetEditor";
 import Warmup from "./Warmup";
@@ -263,6 +264,7 @@ function Active() {
               <div className="form-grid">
                 <Field label="Identificador del equipo / máquina">
                   <input
+                    {...textEntryProps}
                     value={current.machine}
                     placeholder="Ej. máquina del gimnasio"
                     onChange={(e) =>
@@ -292,6 +294,7 @@ function Active() {
           <Card className="exercise-comments">
             <Field label="Comentarios generales del ejercicio">
               <textarea
+                {...textEntryProps}
                 aria-label="Comentarios generales del ejercicio"
                 value={current.notes ?? ""}
                 placeholder="Anota cambios de máquina, trabajo unilateral, molestias o cualquier observación de este ejercicio."
@@ -482,6 +485,7 @@ function Active() {
                     </Field>
                     <Field label="Observaciones">
                       <input
+                        {...textEntryProps}
                         value={set.notes}
                         onChange={(e) =>
                           editSet(i, (s) => {
@@ -799,6 +803,7 @@ function Active() {
             </p>
             <Field label="Notas de la sesión">
               <textarea
+                {...textEntryProps}
                 value={session.notes}
                 onChange={(e) =>
                   edit((s) => {

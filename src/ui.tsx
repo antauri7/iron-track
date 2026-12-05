@@ -86,6 +86,9 @@ export function Num({
       <input
         aria-label={label}
         type="number"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
         inputMode={step === "1" ? "numeric" : "decimal"}
         min={min}
         max={max}

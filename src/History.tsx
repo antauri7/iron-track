@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import SessionRemoval from "./SessionRemoval";
 import { useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -386,6 +387,7 @@ function History() {
                 ) : null}
                 <Field label={`Comentarios generales · ${ex.exercise.name}`}>
                   <textarea
+                    {...textEntryProps}
                     aria-label={`Comentarios generales · ${ex.exercise.name}`}
                     value={ex.notes ?? ""}
                     onChange={(e) => {
@@ -421,6 +423,7 @@ function History() {
                     />
                     <Num
                       label={`Repeticiones históricas ${i}-${j}`}
+                      step="1"
                       value={s.reps}
                       max={1000}
                       onChange={(v) => {
@@ -541,6 +544,7 @@ function History() {
             </small>
             <Field label="Observaciones">
               <textarea
+                {...textEntryProps}
                 value={selected.notes}
                 onChange={(e) =>
                   setSelected({ ...selected, notes: e.target.value })

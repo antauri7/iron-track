@@ -1,3 +1,4 @@
+import { textEntryProps } from "./text-entry";
 import { scrollToTop } from "./navigation";
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
@@ -335,12 +336,14 @@ function Measurements() {
             </div>
             <Field label="Método de medición">
               <input
+                {...textEntryProps}
                 value={draft.method}
                 onChange={(e) => setDraft({ ...draft, method: e.target.value })}
               />
             </Field>
             <Field label="Observaciones">
               <textarea
+                {...textEntryProps}
                 value={draft.notes}
                 onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
               />

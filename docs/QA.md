@@ -68,3 +68,11 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 - Tras integrar los estilos, la prueba nueva se repitió en ambos navegadores: 2 aprobadas. Revisión de captura móvil del entrenamiento y sus diagramas, manos, textos y campos.
 - `npm run build` y validación de lockfile mediante `npm ci --ignore-scripts --dry-run --no-audit --no-fund`: aprobadas.
 - Sin cambios de esquema, almacenamiento, snapshots ni lógica del entrenamiento.
+
+## Escritura y teclados v0.8.1 — 05/12/2026
+
+- Todos los campos de texto libre solicitan autocorrección, revisión ortográfica y mayúscula inicial en español. Las sugerencias y predicciones finales dependen del teclado y las preferencias del dispositivo; la app no incorpora otro servicio de escritura.
+- Campos numéricos compartidos: teclado decimal para cargas/medidas y numérico para enteros. Se completó la configuración del editor de rutinas, tiempo disponible y repeticiones históricas. Los números desactivan autocorrección y autocompletado de texto.
+- `npm test`: 45 aprobadas. Build de producción aprobado. Prueba nueva en Chromium y WebKit: 2 aprobadas, con revisión de atributos, editor de rutina, notas acentuadas, peso de 32.5, recuperación tras recarga y ancho de iPhone.
+- El teclado físico del sistema y sus predicciones no pueden verificarse con Playwright; se verifican las solicitudes HTML al navegador. Referencias: [autocorrect](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autocorrect), [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode).
+- Sin cambios de base de datos ni migración de registros.
