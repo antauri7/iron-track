@@ -66,6 +66,7 @@ export function Num({
   min = 0,
   max = 2000,
   step = "any",
+  className,
 }: {
   value: number | null;
   onChange: (v: number | null) => void;
@@ -73,6 +74,7 @@ export function Num({
   min?: number;
   max?: number;
   step?: string;
+  className?: string;
 }) {
   const [draft, setDraft] = useState(value === null ? "" : String(value));
   const [invalid, setInvalid] = useState(false);
@@ -85,6 +87,7 @@ export function Num({
     <>
       <input
         aria-label={label}
+        className={className}
         type="number"
         autoComplete="off"
         autoCorrect="off"

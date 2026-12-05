@@ -342,12 +342,15 @@ function Active() {
             </Card>
           )}
           <Card className="set-card">
+            <h3 className="set-table-title">Registro de series</h3>
             <div className="set-head">
               <span>Serie</span>
               <span>Anterior</span>
-              <span>{unit}</span>
-              <span>Reps</span>
-              <span>RIR</span>
+              <span className="metric-heading metric-weight">
+                Peso<small>{unit}</small>
+              </span>
+              <span className="metric-heading metric-reps">Reps</span>
+              <span className="metric-heading metric-rir">RIR</span>
               <span>Estado</span>
             </div>
             {current.sets.map((set, i) => (
@@ -388,6 +391,7 @@ function Active() {
                           prepareDropSet(s);
                       })
                     }
+                    className="metric-input metric-weight"
                     label={`Peso serie ${i + 1}`}
                   />
                   <Num
@@ -397,6 +401,7 @@ function Active() {
                         s.reps = v;
                       })
                     }
+                    className="metric-input metric-reps"
                     label={`Repeticiones serie ${i + 1}`}
                     max={1000}
                     step="1"
@@ -408,6 +413,7 @@ function Active() {
                         s.rir = v;
                       })
                     }
+                    className="metric-input metric-rir"
                     label={`RIR serie ${i + 1}`}
                     max={10}
                   />

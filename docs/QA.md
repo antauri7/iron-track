@@ -76,3 +76,9 @@ Se añadieron cuatro pruebas unitarias para retirada/restauración íntegra de u
 - `npm test`: 45 aprobadas. Build de producción aprobado. Prueba nueva en Chromium y WebKit: 2 aprobadas, con revisión de atributos, editor de rutina, notas acentuadas, peso de 32.5, recuperación tras recarga y ancho de iPhone.
 - El teclado físico del sistema y sus predicciones no pueden verificarse con Playwright; se verifican las solicitudes HTML al navegador. Referencias: [autocorrect](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autocorrect), [inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode).
 - Sin cambios de base de datos ni migración de registros.
+
+## Tabla de registro v0.8.2 — 05/12/2026
+
+- Encabezados y campos alineados: peso azul, repeticiones verde y RIR violeta. Se conservan etiquetas, unidades, nombres accesibles y foco visible; la identificación no depende solo del color.
+- Revisión visual con valores 32.5 / 12 / 2 a 360, 440 y 1200 px, sin desborde horizontal. Compilación aprobada y 44 pruebas de teclado y gestión de sesiones aprobadas en Chromium y WebKit.
+- Cambio de presentación; no se modifican registros, cálculos ni almacenamiento.

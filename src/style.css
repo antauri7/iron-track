@@ -2691,3 +2691,87 @@ html {
     font-size: 22px;
   }
 }
+
+/* Aligned training columns retain labels as well as distinct colors. */
+.set-table-title {
+  margin: 0 0 20px;
+  font-size: 16px;
+}
+.metric-weight {
+  --metric-color: #7dd3fc;
+  --metric-fill: #102c3d;
+  --metric-border: #35627c;
+}
+.metric-reps {
+  --metric-color: #bef264;
+  --metric-fill: #243219;
+  --metric-border: #536b32;
+}
+.metric-rir {
+  --metric-color: #d8b4fe;
+  --metric-fill: #2c213e;
+  --metric-border: #6d508d;
+}
+.set-card .set-head {
+  align-items: stretch;
+  padding-bottom: 12px;
+}
+.set-head > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+}
+.set-head .metric-heading {
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 9px;
+  background: var(--metric-fill);
+  color: var(--metric-color);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.metric-heading small {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.set-row input.metric-input {
+  background: var(--metric-fill);
+  border-color: var(--metric-border);
+  color: var(--metric-color);
+  font-weight: 700;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+  min-height: 46px;
+}
+.set-row input.metric-input::placeholder {
+  color: var(--metric-color);
+  opacity: 0.55;
+}
+.set-row input.metric-input:focus-visible {
+  outline: 2px solid var(--metric-color);
+  outline-offset: 2px;
+  border-color: var(--metric-color);
+  box-shadow: none;
+}
+.set-card .set-entry {
+  border-top-color: #2d3a4a;
+}
+.set-card .set-entry:nth-of-type(2n) {
+  background: #ffffff03;
+  border-radius: 10px;
+}
+.set-head > span:first-child {
+  overflow-wrap: normal;
+}
+@media (max-width: 375px) {
+  .set-head .metric-heading {
+    font-size: 10px;
+  }
+  .set-head > span:first-child {
+    font-size: 8px;
+  }
+}
